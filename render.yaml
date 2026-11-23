@@ -4,7 +4,7 @@ services:
     name: skylant-crm-api
     runtime: node
     plan: free
-    rootDir: skylant-admin-portal/skylant-admin-portal/backend
+   rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
@@ -32,7 +32,7 @@ services:
   - type: web
     name: skylant-portal-dashboard-1
     runtime: static
-    rootDir: skylant-admin-portal/skylant-admin-portal/frontend
+    rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
