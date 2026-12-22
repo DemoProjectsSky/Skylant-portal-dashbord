@@ -172,7 +172,7 @@ function ShareEditor({ initial, groupLabel, ambassadorName, onClose }: Omit<Moda
               {draft.senderPhotoUrl && <button type="button" className="chip" onClick={() => set("senderPhotoUrl", "")}>Remove photo</button>}
               <input ref={photoInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => void upload(event, "photo")} />
             </div>
-            <small className="share-hint">The link will read /r/{(draft.senderName || "name").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-{link.referralCode}</small>
+            <small className="share-hint">The link opens the Skylant internship page with code {link.referralCode}.</small>
           </fieldset>
 
           <label className="share-field">Message
@@ -201,7 +201,7 @@ function ShareEditor({ initial, groupLabel, ambassadorName, onClose }: Omit<Moda
             <div className="share-preview-body">
               <div className="share-sender">
                 {draft.senderPhotoUrl ? <img src={toAbsolute(draft.senderPhotoUrl)} alt="" width={40} height={40} className="share-photo" /> : <span className="share-photo initials">{(draft.senderName || "?").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</span>}
-                <div><strong>{draft.senderName || "Sender name"}</strong><small>{draft.senderRole || "Skylant Tech Solution"}</small></div>
+                <div><strong>{draft.senderName || "Sender name"}</strong><small>{draft.senderRole || "Skylant Tech Solutions Pvt Ltd"}</small></div>
               </div>
               <p>{draft.shareMessage}</p>
               <span className="share-preview-link">{shownUrl}</span>

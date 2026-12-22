@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Check, Download, Edit, FileSpreadsheet, Plus, Search, Send, Trash2, Upload } from "lucide-react";
 import { apiDownloadFile, apiRequest } from "../lib/api";
@@ -94,8 +95,8 @@ function ModuleTable({ path }: { path: string }) {
   const [form, setForm] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       if (path === "/sales-team") {
@@ -130,9 +131,10 @@ function ModuleTable({ path }: { path: string }) {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void load(true));
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { void Promise.resolve().then(load); getCurrentProfile().then(setProfile).catch(() => undefined); }, [path]);
+  useEffect(() => { void Promise.resolve().then(() => load()); getCurrentProfile().then(setProfile).catch(() => undefined); }, [path]);
   const canManage = profile?.role === "admin" || profile?.role === "manager";
 
   const filteredRows = useMemo(() => {
@@ -326,8 +328,8 @@ function Reports() {
   const [error, setError] = useState("");
   const isManager = profile?.role === "admin" || profile?.role === "manager";
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       const [fileRows, attendanceRows] = await Promise.all([
@@ -342,6 +344,7 @@ function Reports() {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void load(true));
 
   useEffect(() => {
     getCurrentProfile().then((currentProfile) => {
@@ -369,8 +372,8 @@ function FollowUps() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       setRecords(await apiRequest<FollowUpRecord[]>("/api/leads/follow-ups"));
@@ -378,8 +381,9 @@ function FollowUps() {
       setError(requestError instanceof Error ? requestError.message : "Unable to load follow-up notes.");
     } finally { setLoading(false); }
   };
+  useLiveRefresh(() => void load(true));
 
-  useEffect(() => { void Promise.resolve().then(load); }, []);
+  useEffect(() => { void Promise.resolve().then(() => load()); }, []);
   const filtered = records.filter((entry) => `${entry.leadName} ${entry.collegeName} ${entry.salesExecutiveName} ${entry.notes} ${entry.outcome}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return <div className="module-page follow-ups-page">
@@ -426,8 +430,8 @@ function DataTransfer({ path }: { path: string }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  const loadFiles = async () => {
-    setLoading(true);
+  const loadFiles = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await apiRequest<SharedFileRecord[]>("/api/files");
       setFiles(data);
@@ -437,9 +441,10 @@ function DataTransfer({ path }: { path: string }) {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void loadFiles(true));
 
   useEffect(() => {
-    void Promise.resolve().then(loadFiles);
+    void Promise.resolve().then(() => loadFiles());
     getCurrentProfile().then(setProfile).catch(() => undefined);
   }, []);
 

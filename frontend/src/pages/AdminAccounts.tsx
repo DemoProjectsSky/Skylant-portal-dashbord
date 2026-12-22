@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Copy, Plus, Search } from "lucide-react";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
+import Avatar from "../components/Avatar";
+import { uploadShareImage } from "../lib/referralApi";
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useToast } from "../components/ui/useToast";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { createAccount, getAuditLog, listAccounts, resetAccountPassword, setAccountActive, updateAccount, type AccountList, type AccountRow, type AuditRow, type ManagedRole } from "../lib/adminApi";
@@ -9,8 +12,8 @@ import "./adminAccounts.css";
 
 const ROLE_LABEL: Record<string, string> = { admin: "Administrator", manager: "Manager", sales_executive: "Sales Executive", other: "Other Team" };
 const ACTION_LABEL: Record<string, string> = { account_created: "Account created", account_updated: "Account edited", account_deactivated: "Account deactivated", account_activated: "Account activated", password_reset: "Password reset" };
-type FormState = { fullName: string; email: string; phone: string; role: ManagedRole; password: string };
-const EMPTY: FormState = { fullName: "", email: "", phone: "", role: "sales_executive", password: "" };
+type FormState = { fullName: string; email: string; phone: string; role: ManagedRole; password: string; photoUrl: string };
+const EMPTY: FormState = { fullName: "", email: "", phone: "", role: "sales_executive", password: "", photoUrl: "" };
 
 /** Admin-only account management (routed at /admin/accounts). The API enforces admin-only access; this page only presents it. */
 export default function AdminAccounts() {
@@ -30,10 +33,12 @@ export default function AdminAccounts() {
   const [formError, setFormError] = useState("");
   const [credential, setCredential] = useState<{ name: string; email: string; password: string } | null>(null);
   const [confirm, setConfirm] = useState<{ kind: "reset" | "deactivate" | "activate"; user: AccountRow } | null>(null);
+  const [uploading, setUploading] = useState(false);
   const debouncedSearch = useDebouncedValue(search, 300);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError("");
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    setError("");
     try {
       const [list, log] = await Promise.all([listAccounts({ search: debouncedSearch, role, status, page }), getAuditLog().catch(() => [] as AuditRow[])]);
       setData(list); setAudit(log);
@@ -42,19 +47,20 @@ export default function AdminAccounts() {
   }, [debouncedSearch, role, status, page]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
+  useLiveRefresh(() => void load(true));
 
   const openCreate = () => { setEditing(null); setForm(EMPTY); setFormError(""); setFormOpen(true); };
-  const openEdit = (user: AccountRow) => { setEditing(user); setForm({ fullName: user.fullName, email: user.email, phone: user.phone, role: user.role as ManagedRole, password: "" }); setFormError(""); setFormOpen(true); };
+  const openEdit = (user: AccountRow) => { setEditing(user); setForm({ fullName: user.fullName, email: user.email, phone: user.phone, role: user.role as ManagedRole, password: "", photoUrl: user.photoUrl ?? "" }); setFormError(""); setFormOpen(true); };
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true); setFormError("");
     try {
       if (editing) {
-        await updateAccount(editing.id, { fullName: form.fullName, email: form.email, phone: form.phone, role: form.role });
+        await updateAccount(editing.id, { fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, photoUrl: form.photoUrl });
         toast.success("Account updated");
       } else {
-        const result = await createAccount({ fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, ...(form.password ? { password: form.password } : {}) });
+        const result = await createAccount({ fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, photoUrl: form.photoUrl, ...(form.password ? { password: form.password } : {}) });
         toast.success("Account created");
         if (result.temporaryPassword) setCredential({ name: result.user.fullName, email: result.user.email, password: result.temporaryPassword });
       }
@@ -62,6 +68,15 @@ export default function AdminAccounts() {
       await load();
     } catch (requestError) { setFormError(requestError instanceof Error ? requestError.message : "Unable to save the account."); }
     finally { setSaving(false); }
+  };
+
+  const uploadPhoto = async (file?: File) => {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) { setFormError("Choose a PNG, JPG or WebP photo up to 2 MB."); return; }
+    setUploading(true); setFormError("");
+    try { const { url } = await uploadShareImage(file); setForm((current) => ({ ...current, photoUrl: url })); }
+    catch (requestError) { setFormError(requestError instanceof Error ? requestError.message : "Unable to upload the photo."); }
+    finally { setUploading(false); }
   };
 
   const runConfirmed = async () => {
@@ -110,7 +125,7 @@ export default function AdminAccounts() {
           <tbody>
             {loading ? <tr><td colSpan={6}><div className="empty-state"><strong>Loading...</strong></div></td></tr>
               : data.users.length ? data.users.map((user) => <tr key={user.id}>
-                <td><div className="person-cell"><div><strong>{user.fullName}</strong><span>{user.email}</span></div></div></td>
+                <td><div className="person-cell"><Avatar photoUrl={user.photoUrl} initials={user.fullName.slice(0, 1).toUpperCase()} /><div><strong>{user.fullName}</strong><span>{user.email}</span></div></div></td>
                 <td><span className="acct-badge role">{ROLE_LABEL[user.role] ?? user.role}</span></td>
                 <td>{user.phone || "-"}</td>
                 <td><span className={`acct-badge ${user.isActive ? "on" : "off"}`}>{user.isActive ? "Active" : "Inactive"}</span>{user.mustChangePassword && <span className="acct-badge pending" title="Has not set their own password yet">Password change pending</span>}</td>
@@ -133,6 +148,11 @@ export default function AdminAccounts() {
     {formOpen && <div className="modal-backdrop"><form className="group-modal compact-modal" onSubmit={save}>
       <div className="modal-head"><div><span className="page-kicker">ACCOUNT</span><h3>{editing ? "Edit employee" : "Add employee"}</h3></div><button type="button" className="icon-button" onClick={() => setFormOpen(false)} aria-label="Close">×</button></div>
       <div className="group-form-grid">
+        <div className="full-field acct-photo">
+          <Avatar className="avatar avatar-profile" photoUrl={form.photoUrl} initials={form.fullName.slice(0, 1).toUpperCase() || "?"} />
+          <label>Employee photo (optional)<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(event) => { void uploadPhoto(event.target.files?.[0]); event.target.value = ""; }} /></label>
+          {form.photoUrl && <button type="button" className="secondary-button" onClick={() => setForm((current) => ({ ...current, photoUrl: "" }))}>Remove</button>}
+        </div>
         <label>Full name<input required value={form.fullName} onChange={set("fullName")} maxLength={100} /></label>
         <label>Role<select value={form.role} onChange={set("role")}><option value="manager">Manager</option><option value="sales_executive">Sales Executive</option><option value="other">Other Team</option></select></label>
         <label>Email<input required type="email" autoComplete="off" value={form.email} onChange={set("email")} /></label>
@@ -141,7 +161,7 @@ export default function AdminAccounts() {
         {!editing && <p className="acct-hint">The employee must choose their own password the first time they sign in.</p>}
       </div>
       {formError ? <div className="auth-error" role="alert" style={{ marginTop: 14 }}>{formError}</div> : null}
-      <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button type="submit" className="primary-button" disabled={saving}>{saving ? "Saving..." : editing ? "Save changes" : "Create account"}</button></div>
+      <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button type="submit" className="primary-button" disabled={saving || uploading}>{uploading ? "Uploading photo..." : saving ? "Saving..." : editing ? "Save changes" : "Create account"}</button></div>
     </form></div>}
 
     {credential && <div className="modal-backdrop"><div className="group-modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="cred-title">

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Socket } from "socket.io-client";
 import { createChatSocket } from "../lib/socket";
 import { getChatUnreadCount, type ChatMessage } from "../lib/chatApi";
+import { DATA_CHANGED_EVENT } from "../hooks/useLiveRefresh";
 import { getToken } from "../lib/api";
 
 import { ChatContext, type ChatContextValue, type Events, type Handler } from "./chatStore";
@@ -43,6 +44,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     socket.on("message:read", (payload) => { fanOut("message:read", payload); void queryClient.invalidateQueries({ queryKey: ["chat", "conversations"] }); });
     socket.on("conversation:read", refreshLists);
     socket.on("typing", (payload) => fanOut("typing", payload));
+    socket.on("data:changed", () => {
+      window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
 
     return () => { socket.removeAllListeners(); socket.close(); socketRef.current = null; setConnected(false); };
   }, [queryClient]);

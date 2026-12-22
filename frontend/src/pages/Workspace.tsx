@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { Bell, CalendarDays, Check, Clock3, ExternalLink, FileText, MessageSquare, Plus, RefreshCw, Settings2, Users, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -55,8 +56,8 @@ export default function Workspace() {
   const isManager = profile?.role === "manager" || profile?.role === "admin";
   const isOther = profile?.role === "other";
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       const currentProfile = profile ?? await getCurrentProfile();
@@ -86,6 +87,7 @@ export default function Workspace() {
       setError(requestError instanceof Error ? requestError.message : "Unable to load your workspace.");
     } finally { setLoading(false); }
   };
+  useLiveRefresh(() => void load(true));
   const loadOnMount = useEffectEvent(() => { void load(); });
 
   useEffect(() => {

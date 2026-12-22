@@ -7,7 +7,7 @@ const Lead = require("../models/Lead");
 const User = require("../models/User");
 const { College, Program } = require("../models/Catalog");
 const { publicReadLimiter, publicWriteLimiter } = require("../middleware/security");
-const { resolveReferral, groupProgress, referralDefaults, slugFor, defaultShareMessage } = require("../services/referralService");
+const { resolveReferral, groupProgress, referralDefaults, slugFor, defaultShareMessage, withCompanyName } = require("../services/referralService");
 const { referralUrlFor, absoluteAssetUrl } = require("../config/urls");
 const { requireObjectIds, isEmail, normalizeMobile, cleanText, escapeRegex } = require("../utils/helpers");
 
@@ -22,7 +22,7 @@ const websiteLeadLimiter = rateLimit({
 
 router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
   try {
-    const { name, phone, email, college, year, program, website } = req.body || {};
+    const { name, phone, email, college, year, program, website, ref } = req.body || {};
 
     if (website) return res.status(201).json({ success: true });
 
@@ -47,8 +47,14 @@ router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Please complete all education details.", error: "VALIDATION_ERROR" });
     }
 
+    // An unknown or switched-off code never blocks the student: the form is then saved as a normal website lead.
+    const resolved = ref ? await resolveReferral(String(ref)) : null;
+    const invite = resolved?.state === "ok" && resolved.group ? resolved : null;
+    const ambassadorName = invite ? invite.group.ambassador?.name || invite.referral?.senderName || "" : "";
+
     const duplicate = await Lead.findOne({ $or: [{ phone: normalizedPhone }, { email: normalizedEmail }] });
-    if (duplicate) {
+    const alreadyRegistered = invite ? await Registration.exists({ $or: [{ mobile: normalizedPhone }, { email: normalizedEmail }] }) : false;
+    if (duplicate && (!invite || alreadyRegistered)) {
       return res.status(409).json({ success: false, message: "A lead with this mobile number or email already exists.", error: "DUPLICATE_LEAD" });
     }
 
@@ -57,7 +63,27 @@ router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
       Program.findOne({ programName: new RegExp(`^${escapeRegex(course)}$`, "i") }).select("_id"),
     ]);
 
+    if (invite && !alreadyRegistered) {
+      const { group, referral, code } = invite;
+      await Registration.create({
+        fullName: normalizedName, email: normalizedEmail, mobile: normalizedPhone,
+        collegeName, course, programInterested: course, city: group.city || "",
+        collegeId: referral?.collegeId || group.collegeId || null,
+        programId: referral?.programId || group.programId || null,
+        groupId: group._id,
+        ambassadorId: referral?.ambassadorId || group.ambassadorId || null,
+        referralCode: code, source: "Campus Ambassador Referral", status: "New",
+      });
+    }
+    const attribution = invite ? { referralCode: invite.code, campusAmbassador: ambassadorName } : {};
+    if (duplicate) { // already in the CRM: only fill in the ambassador, never overwrite recorded details
+      if (!duplicate.referralCode) await Lead.updateOne({ _id: duplicate._id }, { $set: attribution });
+      return res.status(201).json({ success: true, message: "Lead submitted successfully", data: { id: duplicate._id, ambassador: ambassadorName } });
+    }
+
     const lead = await Lead.create({
+      ...attribution,
+      ...(invite ? { createdBy: invite.group.createdBy } : {}),
       name: normalizedName,
       phone: normalizedPhone,
       email: normalizedEmail,
@@ -66,11 +92,11 @@ router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
       course,
       program: programRecord?._id || undefined,
       yearOfStudy,
-      source: "Website",
+      source: invite ? "Campus Ambassador" : "Website",
       status: "NEW",
     });
 
-    res.status(201).json({ success: true, message: "Lead submitted successfully", data: { id: lead._id } });
+    res.status(201).json({ success: true, message: "Lead submitted successfully", data: { id: lead._id, ambassador: ambassadorName } });
   } catch (error) {
     next(error);
   }
@@ -83,7 +109,7 @@ async function buildPublicContext(resolved, req) {
   const senderName = referral?.senderName || defaults.senderName || "Skylant Team";
   const program = group?.course || group?.program || "Program";
   const imagePath = referral?.shareImageUrl || defaults.shareImageUrl || "/posters/poster1.jpg";
-  const message = referral?.shareMessage || defaults.shareMessage || defaultShareMessage({ senderName, program });
+  const message = withCompanyName(referral?.shareMessage) || defaults.shareMessage || defaultShareMessage({ senderName, program });
   const progress = await groupProgress(group, null);
   return {
     referralCode: code,

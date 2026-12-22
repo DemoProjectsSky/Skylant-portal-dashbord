@@ -18,9 +18,9 @@ const isManagement = (user) => ["admin", "manager"].includes(user.role);
 /** Sales executives only ever touch their own groups. */
 const ownerScope = (user, extra = {}) => (isManagement(user) ? extra : { ...extra, createdBy: user._id });
 
-const toGroupResponse = (group, registrations) => {
+const toGroupResponse = (group, registrations, students = []) => {
   const plain = group.toObject ? group.toObject() : group;
-  return { ...plain, registrations, progress: plain.expectedStudents ? Math.min(Math.round((registrations / plain.expectedStudents) * 100), 100) : 0, referralLink: referralUrlFor(plain.referralCode, plain.ambassador?.name) };
+  return { ...plain, registrations, students, progress: plain.expectedStudents ? Math.min(Math.round((registrations / plain.expectedStudents) * 100), 100) : 0, referralLink: referralUrlFor(plain.referralCode, plain.ambassador?.name) };
 };
 
 /** Validates and cleans the writable group fields. `partial` allows PATCH with only some fields. */
@@ -89,9 +89,10 @@ router.get("/", async (req, res, next) => {
     if (date === "This Month") start.setDate(1);
     if (["Today", "This Week", "This Month"].includes(date)) filter.createdAt = { $gte: start };
     const groups = await Group.find(filter).populate("createdBy", "fullName email").sort("-createdAt").limit(1000).lean();
-    const counts = await Registration.aggregate([{ $match: { groupId: { $in: groups.map((group) => group._id) } } }, { $group: { _id: "$groupId", count: { $sum: 1 } } }]);
+    const counts = await Registration.aggregate([{ $match: { groupId: { $in: groups.map((group) => group._id) } } }, { $sort: { createdAt: -1 } }, { $group: { _id: "$groupId", count: { $sum: 1 }, students: { $push: "$fullName" } } }]);
     const countMap = new Map(counts.map((item) => [item._id.toString(), item.count]));
-    res.json({ success: true, data: groups.map((group) => toGroupResponse(group, countMap.get(group._id.toString()) || 0)) });
+    const studentMap = new Map(counts.map((item) => [item._id.toString(), item.students.slice(0, 200)]));
+    res.json({ success: true, data: groups.map((group) => toGroupResponse(group, countMap.get(group._id.toString()) || 0, studentMap.get(group._id.toString()))) });
   } catch (error) { next(error); }
 });
 

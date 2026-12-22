@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import ReferralShareModal from "../components/referral/ReferralShareModal";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
@@ -95,8 +96,8 @@ export default function GroupsAmbassadors() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const loadGroups = async () => {
-    setLoading(true);
+  const loadGroups = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
 
     try {
@@ -111,6 +112,7 @@ export default function GroupsAmbassadors() {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void loadGroups(true));
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -672,6 +674,19 @@ export default function GroupsAmbassadors() {
                   />
                 </div>
 
+              </div>
+
+              <div className="group-students">
+                <span>Students of {group.ambassador.name} ({group.registrations})</span>
+                {group.students?.length ? (
+                  <ol>
+                    {group.students.map((student, index) => (
+                      <li key={`${student}-${index}`}>{student}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <small>No students yet.</small>
+                )}
               </div>
 
               <div className="group-links">

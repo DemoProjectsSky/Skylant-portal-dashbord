@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, BadgeCheck, CalendarClock, CheckCircle2, Plus, RefreshCw, UserPlus, Users, XCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -36,8 +37,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadDashboard = async () => {
-    setLoading(true);
+  const loadDashboard = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       const [overview, latestGroups, dailyReports, latestActivity] = await Promise.all([
@@ -69,8 +70,9 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void loadDashboard(true));
 
-  useEffect(() => { void Promise.resolve().then(loadDashboard); }, []);
+  useEffect(() => { void Promise.resolve().then(() => loadDashboard()); }, []);
 
   const stats = useMemo(() => {
     const count = (status: string) => summary.statusCounts[status] ?? 0;

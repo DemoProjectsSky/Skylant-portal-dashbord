@@ -9,6 +9,7 @@ export type PortalProfile = {
   full_name?: string | null;
   email?: string | null;
   phone?: string | null;
+  photo_url?: string;
   role: PortalRole;
   is_active?: boolean;
   must_change_password?: boolean;

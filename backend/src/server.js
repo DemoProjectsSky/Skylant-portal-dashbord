@@ -56,6 +56,13 @@ app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 // Health check is registered first so uptime monitors and the frontend "waking up" probe are never rate limited.
 app.get("/api/health", (req, res) => res.json({ success: true, message: "Backend is running", database: mongoose.connection.readyState === 1 ? "connected" : "not_connected" }));
 app.use("/api", apiLimiter);
+// After any successful change, tell every signed-in screen to reload its data. The event itself carries no data.
+app.use("/api", (req, res, next) => {
+	if (req.method !== "GET" && !/^\/(auth|chat|notifications|referrals\/for-group)|\/click$/.test(req.path)) {
+		res.on("finish", () => { if (res.statusCode < 400) req.app.get("io")?.emit("data:changed"); });
+	}
+	next();
+});
 app.use("/api/auth", authRoutes); // rate limits are applied per route inside (login, change-password), not on /me
 app.use("/api/public", publicRoutes);
 app.use("/api/leads", leadRoutes);

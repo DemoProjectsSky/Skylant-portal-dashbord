@@ -14,12 +14,20 @@ const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
 const BCRYPT_ROUNDS = 12;
 
-const SAFE_FIELDS = "fullName email phone role isActive mustChangePassword createdAt updatedAt";
+const SAFE_FIELDS = "fullName email phone photoUrl role isActive mustChangePassword createdAt updatedAt";
+/** Only an image uploaded to this portal may be an employee photo ("" removes it). */
+function cleanPhotoUrl(value) {
+  const url = String(value || "").trim();
+  if (url && !/^\/api\/public\/share-images\/[0-9a-f]{24}$/i.test(url)) throw httpError(400, "Upload the photo again", "VALIDATION_ERROR");
+  return url;
+}
+
 const serialize = (user) => ({
   id: String(user._id),
   fullName: user.fullName,
   email: user.email,
   phone: user.phone || "",
+  photoUrl: user.photoUrl || "",
   role: user.role,
   isActive: user.isActive,
   mustChangePassword: Boolean(user.mustChangePassword),
@@ -85,13 +93,14 @@ async function createAccount(req, body) {
   const email = cleanEmail(body.email);
   const phone = cleanPhone(body.phone);
   const role = cleanRole(body.role);
+  const photoUrl = cleanPhotoUrl(body.photoUrl);
   const supplied = body.password !== undefined && body.password !== null && body.password !== "";
   if (supplied) assertPassword(body.password);
   if (await User.exists({ email })) throw httpError(409, "An account with this email already exists", "EMAIL_EXISTS");
   const temporaryPassword = supplied ? null : generateTempPassword();
   let user;
   try {
-    user = await User.create({ fullName, email, phone, role, mustChangePassword: true, passwordHash: await bcrypt.hash(supplied ? body.password : temporaryPassword, BCRYPT_ROUNDS) });
+    user = await User.create({ fullName, email, phone, photoUrl, role, mustChangePassword: true, passwordHash: await bcrypt.hash(supplied ? body.password : temporaryPassword, BCRYPT_ROUNDS) });
   } catch (error) {
     if (error.code === 11000) throw httpError(409, "An account with this email already exists", "EMAIL_EXISTS");
     throw error;
@@ -105,6 +114,7 @@ async function updateAccount(req, target, body) {
   const updates = {};
   if (body.fullName !== undefined) updates.fullName = cleanName(body.fullName);
   if (body.phone !== undefined) updates.phone = cleanPhone(body.phone);
+  if (body.photoUrl !== undefined) updates.photoUrl = cleanPhotoUrl(body.photoUrl);
   if (body.email !== undefined) {
     updates.email = cleanEmail(body.email);
     if (await User.exists({ email: updates.email, _id: { $ne: target._id } })) throw httpError(409, "Email is already in use", "EMAIL_EXISTS");

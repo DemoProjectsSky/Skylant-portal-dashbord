@@ -1,1 +1,11 @@
-.portal-git/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+skylant-admin-portal/

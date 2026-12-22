@@ -7,7 +7,7 @@ const { loginLimiter, loginEmailLimiter, authLimiter } = require("../middleware/
 const { isEmail, cleanText } = require("../utils/helpers");
 
 const router = express.Router();
-const publicUser = (user) => ({ id: user._id, full_name: user.fullName, email: user.email, phone: user.phone, role: user.role, is_active: user.isActive, must_change_password: Boolean(user.mustChangePassword) });
+const publicUser = (user) => ({ id: user._id, full_name: user.fullName, email: user.email, phone: user.phone, photo_url: user.photoUrl || "", role: user.role, is_active: user.isActive, must_change_password: Boolean(user.mustChangePassword) });
 const fail = (res, status, message, error = "VALIDATION_ERROR") => res.status(status).json({ success: false, message, error });
 
 async function startSession(user, req) {

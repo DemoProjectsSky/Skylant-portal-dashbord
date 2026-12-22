@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PortalProfile } from "../lib/roleApi";
 import { getNotifications, markNotificationRead, notificationTarget, type AppNotification } from "../lib/notificationsApi";
+import Avatar from "./Avatar";
 import { useChat } from "../context/chatStore";
 
 const titles: Record<string, string> = { "/dashboard": "Dashboard", "/sales-dashboard": "My Dashboard", "/workspace": "My Workspace", "/leads": "Lead Management", "/sales-team": "Sales Team", "/colleges": "Colleges", "/programs": "Programs", "/daily-reports": "Daily Reports", "/follow-ups": "Follow-ups", "/chat": "Chat", "/reports": "Reports", "/excel-import": "Excel Import", "/excel-export": "Excel Export", "/settings": "Settings", "/notifications": "Notifications", "/groups-campus-ambassadors": "Groups & Campus Ambassadors" };
@@ -52,7 +53,7 @@ export default function Header({ onMenu, profile }: { onMenu: () => void; profil
           </button>) : <div className="empty-state-panel"><strong>No notifications</strong></div>}
         </div>}
       </div>
-      <div className="header-user"><div className="avatar">{initials}</div><div><strong>{displayName}</strong><span>{roleLabels[profile.role] ?? "Team member"}</span></div></div>
+      <div className="header-user"><Avatar photoUrl={profile.photo_url} initials={initials} /><div><strong>{displayName}</strong><span>{roleLabels[profile.role] ?? "Team member"}</span></div></div>
     </div>
   </header>;
 }

@@ -63,7 +63,7 @@ function defaultShareMessage({ senderName, groupName, collegeName, program, cour
   return [
     `Hello ${collegeName ? `${collegeName} students` : "students"}! 👋`,
     "",
-    `${senderName ? `${senderName} invites` : "You are invited"} you to join the ${program || "program"}${course ? ` in ${course}` : ""} with Skylant Tech Solution${groupName ? ` (${groupName})` : ""}.`,
+    `${senderName ? `${senderName} invites` : "You are invited"} you to join the ${program || "program"}${course ? ` in ${course}` : ""} with Skylant Tech Solutions Pvt Ltd${groupName ? ` (${groupName})` : ""}.`,
     "",
     ...perks.map((perk) => `✔ ${perk}`),
     batch ? `\nBatch: ${batch}` : "",
@@ -95,6 +95,8 @@ async function groupProgress(group, referralCode) {
   return { registrations, target, percent: Math.min(100, Math.round((registrations / target) * 100)), viaThisLink };
 }
 
+const withCompanyName = (text) => String(text || "").replace(/Skylant Tech Solutions?(?! ?Pvt| ?s)/g, "Skylant Tech Solutions Pvt Ltd");
+
 const slugFor = (name, code) => `${slugify(name) ? `${slugify(name)}-` : ""}${code}`;
 
-module.exports = { INACTIVE_GROUP_STATUSES, makeReferralCode, codeCandidates, resolveReferral, defaultShareMessage, referralDefaults, groupProgress, slugFor };
+module.exports = { withCompanyName, INACTIVE_GROUP_STATUSES, makeReferralCode, codeCandidates, resolveReferral, defaultShareMessage, referralDefaults, groupProgress, slugFor };

@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useState, type FormEvent } from "react";
 import { Download, Eye, Plus, RefreshCw, Search, X } from "lucide-react";
 import { apiDownloadFile, apiRequest } from "../lib/api";
@@ -39,12 +40,13 @@ export default function DailyReports() {
   const [reviewStatus, setReviewStatus] = useState<"approved" | "rejected">("approved");
   const [searchParams] = useSearchParams();
 
-  const load = async (nextFilters = filters) => {
-    setLoading(true); setError("");
+  const load = async (nextFilters = filters, silent = false) => {
+    if (!silent) setLoading(true); setError("");
     try { const response = await getDailyReports(nextFilters); setReports(response.reports); setSummary(response.summary); }
     catch { setError("Unable to load daily reports. Please try again."); }
     finally { setLoading(false); }
   };
+  useLiveRefresh(() => void load(filters, true));
 
   // Runs once on open. Deferred a tick so the effect body itself never sets state synchronously.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,5 +100,3 @@ export default function DailyReports() {
     {modal === "detail" && selected && <div className="modal-backdrop"><div className="daily-report-modal"><div className="modal-head"><div><span className="page-kicker">REPORT DETAILS</span><h3>{selected.salesExecutiveName}</h3></div><button className="icon-button" onClick={() => setModal(null)}><X size={18} /></button></div><div className="daily-report-detail-grid">{[["Date", formatDate(selected.date)], ["Leads Assigned", selected.leadsAssigned], ["Calls Made", selected.callsMade], ["Calls Connected", selected.connected], ["Interested Leads", selected.interested], ["Follow-ups", selected.followUps], ["Converted Leads", selected.converted], ["WhatsApp Conversations", selected.whatsappConversations], ["Status", selected.status], ["Created At", selected.createdAt ? new Date(selected.createdAt).toLocaleString() : "-"], ["Updated At", selected.updatedAt ? new Date(selected.updatedAt).toLocaleString() : "-"]].map(([label, value]) => <div key={String(label)}><span>{label}</span><strong>{value}</strong></div>)}</div><div className="report-remarks"><span>Sales executive remarks</span><p>{selected.remarks || "No remarks added."}</p></div>{selected.managerResponse && <div className="report-remarks"><span>Manager response {selected.reviewedByName ? `· ${selected.reviewedByName}` : ""}</span><p>{selected.managerResponse}</p></div>}{isManager && <form className="report-review-form" onSubmit={submitReview}><label>Review status<select value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value as "approved" | "rejected")}><option value="approved">Approved</option><option value="rejected">Needs follow-up</option></select></label><label>Response to {selected.salesExecutiveName}<textarea required rows={3} value={reviewResponse} onChange={(event) => setReviewResponse(event.target.value)} placeholder="Feedback or next steps" /></label><button type="submit" className="primary-button" disabled={saving}>{saving ? "Sending..." : "Send response privately"}</button></form>}</div></div>}
   </div>;
 }
-
-

@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Download, Filter, MoreHorizontal, Plus, Search, UserPlus, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
@@ -32,9 +33,10 @@ export default function Leads() {
   const [savingFollowUp, setSavingFollowUp] = useState(false);
   const [colleges, setColleges] = useState<Option[]>([]); const [programs, setPrograms] = useState<Option[]>([]); const [executives, setExecutives] = useState<Option[]>([]);
 
-  const load = async () => { setLoading(true); setError(""); try { const params = new URLSearchParams(Object.entries({ ...filters, search: query }).filter(([, value]) => Boolean(value)) as string[][]); const response = await apiRequest<LeadResponse>(`/api/leads?limit=200${params.toString() ? `&${params}` : ""}`); setRows(response.data); setStats(response.stats); } catch { setError("Unable to load leads."); } finally { setLoading(false); } };
+  const load = async (silent = false) => { if (!silent) setLoading(true); setError(""); try { const params = new URLSearchParams(Object.entries({ ...filters, search: query }).filter(([, value]) => Boolean(value)) as string[][]); const response = await apiRequest<LeadResponse>(`/api/leads?limit=200${params.toString() ? `&${params}` : ""}`); setRows(response.data); setStats(response.stats); } catch { setError("Unable to load leads."); } finally { setLoading(false); } };
+  useLiveRefresh(() => void load(true));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { void Promise.resolve().then(load); Promise.all([apiRequest<Option[]>("/api/colleges"), apiRequest<Option[]>("/api/programs"), (isManagement ? apiRequest<Option[]>("/api/users") : Promise.resolve([] as Option[]))]).then(([collegeRows, programRows, userRows]) => { setColleges(collegeRows); setPrograms(programRows); setExecutives(userRows.filter((user) => user.fullName)); }).catch(() => undefined); }, []);
+  useEffect(() => { void Promise.resolve().then(() => load()); Promise.all([apiRequest<Option[]>("/api/colleges"), apiRequest<Option[]>("/api/programs"), (isManagement ? apiRequest<Option[]>("/api/users") : Promise.resolve([] as Option[]))]).then(([collegeRows, programRows, userRows]) => { setColleges(collegeRows); setPrograms(programRows); setExecutives(userRows.filter((user) => user.fullName)); }).catch(() => undefined); }, []);
   const filtered = useMemo(() => rows.filter((lead) => activeTab === "ALL" || lead.status === activeTab), [activeTab, rows]);
   const updateStatus = async (lead: LeadRow, status: LeadStatus) => { try { await apiRequest<LeadRow>(`/api/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify({ status }) }); await load(); } catch { setError("Unable to update lead."); } };
   useEffect(() => {

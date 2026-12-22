@@ -19,6 +19,7 @@ export type GroupRecord = {
   createdBy?: { fullName?: string; email?: string };
   createdAt: string;
   registrations: number;
+  students?: string[];
   progress: number;
   referralLink: string;
 };

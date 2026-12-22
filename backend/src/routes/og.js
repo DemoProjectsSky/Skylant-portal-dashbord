@@ -35,7 +35,7 @@ const short = (text, max) => { const flat = String(text || "").replace(/\s+/g, "
 
 function metaTags({ title, description, image, url }) {
   const tags = [
-    ["og:type", "website"], ["og:site_name", "Skylant Tech Solution"], ["og:title", title], ["og:description", description], ["og:url", url],
+    ["og:type", "website"], ["og:site_name", "Skylant Tech Solutions Pvt Ltd"], ["og:title", title], ["og:description", description], ["og:url", url],
     ...(image ? [["og:image", image], ["og:image:alt", title]] : []),
   ].map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}" />`);
   const twitter = [["twitter:card", image ? "summary_large_image" : "summary"], ["twitter:title", title], ["twitter:description", description], ...(image ? [["twitter:image", image]] : [])]
@@ -53,8 +53,8 @@ router.get("/:slug", publicReadLimiter, async (req, res, next) => {
     const resolved = await resolveReferral(req.params.slug);
     const ok = resolved.state === "ok";
     const context = ok ? await buildPublicContext(resolved, req) : null;
-    const title = context ? `${context.sender.name} invited you to join ${context.group?.groupName || "Skylant Tech Solution"}` : "Skylant Tech Solution — invitation";
-    const description = context ? short(context.message, 200) : "Register for Skylant Tech Solution training and internship programs.";
+    const title = context ? `${context.sender.name} invited you to join ${context.group?.groupName || "Skylant Tech Solutions Pvt Ltd"}` : "Skylant Tech Solutions Pvt Ltd — invitation";
+    const description = context ? short(context.message, 200) : "Register for Skylant Tech Solutions Pvt Ltd training and internship programs.";
     const url = context ? context.referralUrl : `${portalBaseUrl}/r/${encodeURIComponent(req.params.slug)}`;
     const meta = metaTags({ title, description, image: context?.imageUrl, url });
 

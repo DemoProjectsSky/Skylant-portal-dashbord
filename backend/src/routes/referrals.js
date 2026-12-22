@@ -8,7 +8,7 @@ const { authenticate, authorize } = require("../middleware/auth");
 const { uploadLimiter } = require("../middleware/security");
 const { requireObjectIds, isObjectId, cleanText, httpError } = require("../utils/helpers");
 const { referralUrlFor, absoluteAssetUrl } = require("../config/urls");
-const { makeReferralCode, referralDefaults, groupProgress, slugFor } = require("../services/referralService");
+const { makeReferralCode, referralDefaults, groupProgress, slugFor, withCompanyName } = require("../services/referralService");
 
 const router = express.Router();
 router.use(authenticate, authorize("admin", "manager", "sales_executive"));
@@ -48,7 +48,7 @@ function serialize(referral, req, extras = {}) {
     senderPhotoAbsoluteUrl: absoluteAssetUrl(referral.senderPhotoUrl, req),
     groupName: referral.groupName || "",
     collegeName: referral.collegeName || "",
-    shareMessage: referral.shareMessage || "",
+    shareMessage: withCompanyName(referral.shareMessage),
     shareImageUrl: referral.shareImageUrl || "",
     shareImageAbsoluteUrl: absoluteAssetUrl(referral.shareImageUrl, req),
     clicks: referral.clicks || 0,

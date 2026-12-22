@@ -1,3 +1,4 @@
+import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, CalendarClock, CheckCircle2, CircleAlert, PhoneCall, RefreshCw, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -24,8 +25,8 @@ export default function SalesDashboard() {
   const [error, setError] = useState("");
   const [reportPerformance, setReportPerformance] = useState<SalesReportPerformance | null>(null);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
       const [overview, performance] = await Promise.all([getSalesOverview(), getSalesReportPerformance()]);
@@ -37,6 +38,7 @@ export default function SalesDashboard() {
       setLoading(false);
     }
   };
+  useLiveRefresh(() => void load(true));
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
@@ -65,7 +67,7 @@ export default function SalesDashboard() {
   return <div className="dashboard-page">
     <div className="page-heading-row">
       <div><span className="page-kicker">SALES WORKSPACE</span><h2>My sales dashboard</h2><p>Manage your assigned leads and keep the manager updated in real time.</p></div>
-      <div className="heading-actions"><button className="secondary-button" onClick={load} disabled={loading}><RefreshCw size={16} /> Refresh</button><button className="secondary-button" onClick={() => navigate("/daily-reports")}><CalendarClock size={16} /> View My Reports</button><button className="primary-button" onClick={() => navigate("/daily-reports")}><CalendarClock size={17} /> {reportPerformance?.status === "submitted" ? "Today's Report Submitted" : "Submit Daily Report"}</button><button className="primary-button" onClick={() => navigate("/leads/all")}><Users size={17} /> Open my leads</button></div>
+      <div className="heading-actions"><button className="secondary-button" onClick={() => void load()} disabled={loading}><RefreshCw size={16} /> Refresh</button><button className="secondary-button" onClick={() => navigate("/daily-reports")}><CalendarClock size={16} /> View My Reports</button><button className="primary-button" onClick={() => navigate("/daily-reports")}><CalendarClock size={17} /> {reportPerformance?.status === "submitted" ? "Today's Report Submitted" : "Submit Daily Report"}</button><button className="primary-button" onClick={() => navigate("/leads/all")}><Users size={17} /> Open my leads</button></div>
     </div>
     {error ? <div className="auth-error">{error}</div> : null}
     <section className="stats-grid">{stats.map(({ label, value, icon: Icon, tone }) => <article className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={19} /></div><div className="stat-meta"><span>{label}</span><strong>{value}</strong><small className="positive"><ArrowUpRight size={13} /> Live <em>from manager portal</em></small></div></article>)}</section>

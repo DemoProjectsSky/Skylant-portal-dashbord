@@ -35,9 +35,9 @@ function validate(form: Form): Errors {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="invite-page">
-    <header className="invite-brand"><img src="/images/skylant-website-logo.jpeg" alt="" width={36} height={36} /><strong>Skylant Tech Solution</strong></header>
+    <header className="invite-brand"><img src="/images/skylant-website-logo.jpeg" alt="" width={36} height={36} /><strong>Skylant Tech Solutions Pvt Ltd</strong></header>
     <main className="invite-main">{children}</main>
-    <footer className="invite-footer">© {thisYear} Skylant Tech Solution</footer>
+    <footer className="invite-footer">© {thisYear} Skylant Tech Solutions Pvt Ltd</footer>
   </div>;
 }
 
@@ -54,8 +54,8 @@ export default function PublicReferralPage() {
 
   // Browser tab title + description (link previews for WhatsApp/Telegram come from the server-rendered meta tags).
   useEffect(() => {
-    if (!context) { document.title = "Skylant Tech Solution — Invitation"; return undefined; }
-    document.title = `${context.sender.name} invited you to join ${context.group?.groupName ?? "Skylant Tech Solution"}`;
+    if (!context) { document.title = "Skylant Tech Solutions Pvt Ltd — Invitation"; return undefined; }
+    document.title = `${context.sender.name} invited you to join ${context.group?.groupName ?? "Skylant Tech Solutions Pvt Ltd"}`;
     const tag = document.querySelector('meta[name="description"]') ?? Object.assign(document.head.appendChild(document.createElement("meta")), { name: "description" });
     tag.setAttribute("content", context.message.replace(/\s+/g, " ").slice(0, 200));
     return undefined;

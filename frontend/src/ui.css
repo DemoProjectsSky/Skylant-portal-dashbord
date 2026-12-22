@@ -61,3 +61,14 @@ img, svg, video { max-width: 100%; }
 .workspace-columns > *, .workspace-side-column > * { min-width: 0; max-width: 100%; }
 @media (max-width: 768px) { .workspace-columns { grid-template-columns: minmax(0, 1fr); } }
 .stat-meta { flex-wrap: wrap; min-width: 0; } .stat-meta em { overflow-wrap: anywhere; }
+
+/* Darker, bolder headers and labels on every page, for all roles */
+table thead th { color: #0f172a; font-weight: 800; font-size: 11px; }
+.header-user span, .admin-mini span, .person-cell span, .cell-sub, .nav-label, .eyebrow, .page-kicker, .panel-heading p, .page-heading-row p,
+.stat-meta span, .lead-summary span, .mini-stat span, .group-meta span, .group-progress span, .tabs button { color: #1e293b; font-weight: 700; }
+.header-user strong, .admin-mini strong { color: #0f172a; font-weight: 800; }
+.avatar-photo { object-fit: cover; padding: 0; }
+.acct-photo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.group-students { margin: 12px 0; font-size: 12px; }
+.group-students > span { display: block; color: #0f172a; font-weight: 800; }
+.group-students ol { max-height: 132px; overflow-y: auto; margin: 6px 0 0; padding-left: 20px; color: #1e293b; font-weight: 600; line-height: 1.7; }

@@ -72,7 +72,7 @@ export default function SkylantLogin() {
     <div className="login-glow login-glow-top" style={{ background: "radial-gradient(circle at 30% 30%, rgba(37,99,235,.15), transparent 62%)" }} />
     <div className="login-glow login-glow-bottom" style={{ background: "radial-gradient(circle at 70% 70%, rgba(23,59,122,.12), transparent 60%)" }} />
     <section className="login-card">
-      <div className="brand"><img src="/images/skylant-website-logo.jpeg" alt="Skylant Tech Solution" className="skylant-logo" width={44} height={44} decoding="async" /><div className="brand-text"><div className="brand-name">Skylant</div><div className="brand-subtitle">TECH SOLUTION</div></div></div>
+      <div className="brand"><img src="/images/skylant-website-logo.jpeg" alt="Skylant Tech Solutions Pvt Ltd" className="skylant-logo" width={44} height={44} decoding="async" /><div className="brand-text"><div className="brand-name">Skylant</div><div className="brand-subtitle">TECH SOLUTIONS PVT LTD</div></div></div>
       {step === "signin" ? <>
         <h1 className="login-title">Welcome back</h1>
         <p className="login-subtitle">Sign in to your saved workspace</p>

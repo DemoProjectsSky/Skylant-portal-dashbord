@@ -36,13 +36,15 @@ const allowedOrigins = [...new Set([
 
 const { slugify } = require("../utils/helpers");
 
-/**
- * Public invitation link: <portal>/r/<sender-name-slug>-<CODE>.
- * Without a sender name it falls back to the old plain /r/<CODE> form (still accepted by the API).
- */
+// Ambassador links open the company website's internship page (same link on localhost and live). Override with REFERRAL_PAGE_URL.
+// The website form must send `ref` to /api/public/leads, otherwise the student is saved without an ambassador.
+const referralPageUrl = process.env.REFERRAL_PAGE_URL || "https://www.skylanttech.com/internship";
+
 const referralUrlFor = (code, senderName) => {
-  const slug = slugify(senderName);
-  return `${portalBaseUrl}/r/${slug ? `${slug}-` : ""}${code}`;
+  const url = new URL(referralPageUrl);
+  url.searchParams.set("ref", code);
+  if (senderName) url.searchParams.set("ambassador", senderName);
+  return url.toString();
 };
 
 /** Origin of this API as seen by the client (API_URL wins; otherwise derived from the request). */

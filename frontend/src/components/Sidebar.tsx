@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { BarChart3, Bell, ShieldCheck, BookOpen, Building2, CalendarCheck, FileBarChart, FileDown, FileUp, FolderKanban, LayoutDashboard, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, Users, X, BriefcaseBusiness } from "lucide-react";
 import type { PortalProfile } from "../lib/roleApi";
+import Avatar from "./Avatar";
 import { useChat } from "../context/chatStore";
 
 interface SidebarProps {
@@ -43,8 +44,8 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
     ];
   return <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "sidebar-mobile-open" : ""}`}>
     <div className="sidebar-brand">
-      <img className="sidebar-logo" src="/images/skylant-website-logo.jpeg" width={38} height={38} alt="Skylant Tech Solution" decoding="async" />
-      {!collapsed && <div><strong>Skylant</strong><span>TECH SOLUTION</span></div>}
+      <img className="sidebar-logo" src="/images/skylant-website-logo.jpeg" width={38} height={38} alt="Skylant Tech Solutions Pvt Ltd" decoding="async" />
+      {!collapsed && <div><strong>Skylant</strong><span>TECH SOLUTIONS PVT LTD</span></div>}
       <button className="icon-button sidebar-close" onClick={onCloseMobile} aria-label="Close navigation"><X size={18} /></button>
     </div>
     <nav className="sidebar-nav">
@@ -60,7 +61,7 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
       </div>)}
     </nav>
     <div className="sidebar-bottom">
-      <div className="admin-mini"><div className="avatar avatar-small">{initials}</div>{!collapsed && <div><strong>{displayName}</strong><span>{roleLabel}</span></div>}</div>
+      <div className="admin-mini"><Avatar className="avatar avatar-small" photoUrl={profile.photo_url} initials={initials} />{!collapsed && <div><strong>{displayName}</strong><span>{roleLabel}</span></div>}</div>
       <button className="logout-button" onClick={onLogout}><LogOut size={17} />{!collapsed && "Logout"}</button>
       <button className="collapse-button" onClick={onToggle} aria-label="Toggle sidebar">{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />} {!collapsed && "Collapse"}</button>
     </div>

@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ["admin", "manager", "sales_executive", "other"], default: "sales_executive", index: true },
   phone: { type: String, trim: true, maxlength: 20 },
   isActive: { type: Boolean, default: true },
+  photoUrl: { type: String, trim: true, maxlength: 500, default: "" },
   // --- Added for admin-controlled accounts. Both default safely, so documents created before this change keep working untouched. ---
   // true after an admin creates the account or resets its password: the person must choose their own password before using the portal.
   mustChangePassword: { type: Boolean, default: false },
