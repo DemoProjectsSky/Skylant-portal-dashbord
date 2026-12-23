@@ -2,10 +2,7 @@ import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Check, Download, Edit, FileSpreadsheet, Plus, Search, Send, Trash2, Upload } from "lucide-react";
 import { apiDownloadFile, apiRequest } from "../lib/api";
-<<<<<<< HEAD
 import { buildExport, exportOptions, toCsv, type ExportOption } from "../lib/exportReports";
-=======
->>>>>>> origin/main
 import { getManagerOverview } from "../lib/managerApi";
 import { getCurrentProfile, type PortalProfile } from "../lib/roleApi";
 
@@ -433,13 +430,10 @@ function DataTransfer({ path }: { path: string }) {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
-<<<<<<< HEAD
   const [exportOption, setExportOption] = useState<ExportOption>("All Leads");
   const [filters, setFilters] = useState({ status: "", source: "", dateFrom: "", dateTo: "" });
   const [exporting, setExporting] = useState(false);
   const [importResult, setImportResult] = useState("");
-=======
->>>>>>> origin/main
 
   const loadFiles = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -459,14 +453,8 @@ function DataTransfer({ path }: { path: string }) {
     getCurrentProfile().then(setProfile).catch(() => undefined);
   }, []);
 
-<<<<<<< HEAD
   const uploadFile = async (file: File) => {
     setImportResult("");
-=======
-  const handleFileSelection = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
->>>>>>> origin/main
 
     setSelectedFileName(file.name);
     setUploading(true);
@@ -477,7 +465,6 @@ function DataTransfer({ path }: { path: string }) {
       formData.append("file", file);
       formData.append("action", importing ? "import" : "export");
       formData.append("notes", importing ? "Uploaded for team sharing" : "Exported from CRM data");
-<<<<<<< HEAD
       const uploaded = await apiRequest<SharedFileRecord & { importSummary?: { created: number; duplicates: number; invalid: number } }>("/api/files/upload", {
         method: "POST",
         body: formData,
@@ -485,19 +472,12 @@ function DataTransfer({ path }: { path: string }) {
       });
       const summary = uploaded.importSummary;
       if (summary) setImportResult(`${summary.created} leads added, ${summary.duplicates} duplicates skipped, ${summary.invalid} rows without a valid name and mobile skipped.`);
-=======
-      const uploaded = await apiRequest<SharedFileRecord>("/api/files/upload", {
-        method: "POST",
-        body: formData,
-      });
->>>>>>> origin/main
       setPendingFileId(uploaded.id);
       await loadFiles();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to save selected file.");
     } finally {
       setUploading(false);
-<<<<<<< HEAD
     }
   };
 
@@ -507,12 +487,6 @@ function DataTransfer({ path }: { path: string }) {
     if (file) void uploadFile(file);
   };
 
-=======
-      event.target.value = "";
-    }
-  };
-
->>>>>>> origin/main
   const sendFile = async (fileId: string) => {
     try {
       setError("");
@@ -535,7 +509,6 @@ function DataTransfer({ path }: { path: string }) {
     }
   };
 
-<<<<<<< HEAD
   const exportCsv = async () => {
     setExporting(true);
     try {
@@ -563,32 +536,6 @@ function DataTransfer({ path }: { path: string }) {
       setError(requestError instanceof Error ? requestError.message : "Unable to export CRM data.");
     } finally {
       setExporting(false);
-=======
-  const exportLeadsCsv = async () => {
-    try {
-      setError("");
-      const leads = await apiRequest<Array<Record<string, unknown>>>('/api/leads');
-      const rows = [
-        ["Name", "Email", "Phone", "College", "Program", "Status", "Assigned To", "Source"],
-        ...leads.map((lead) => [String(lead.name ?? ""), String(lead.email ?? ""), String(lead.mobile ?? lead.phone ?? ""), String(lead.collegeName ?? ""), String(lead.programName ?? ""), String(lead.status ?? ""), String(lead.assignedToName ?? ""), String(lead.source ?? "")]),
-      ];
-      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const fileName = `leads-export-${new Date().toISOString().slice(0, 10)}.csv`;
-      const formData = new FormData();
-      formData.append("file", new File([blob], fileName, { type: "text/csv" }));
-      formData.append("action", "export");
-      formData.append("notes", "CSV export generated from live leads data");
-      const uploaded = await apiRequest<SharedFileRecord>("/api/files/upload", {
-        method: "POST",
-        body: formData,
-      });
-      await apiRequest(`/api/files/${encodeURIComponent(uploaded.id)}/send`, { method: "PATCH" });
-      await apiDownloadFile(`/api/files/${encodeURIComponent(uploaded.id)}/download`, fileName);
-      await loadFiles();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Unable to export CRM data.");
->>>>>>> origin/main
     }
   };
 
@@ -607,7 +554,6 @@ function DataTransfer({ path }: { path: string }) {
       <section className="panel transfer-panel">
         {importing ? (
           <>
-<<<<<<< HEAD
             <input ref={fileInputRef} type="file" accept=".xlsx,.csv" hidden onChange={handleFileSelection} />
             <div className="drop-zone" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file && !uploading) void uploadFile(file); }}>
               <Upload size={30} />
@@ -617,16 +563,6 @@ function DataTransfer({ path }: { path: string }) {
               <button type="button" className="secondary-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>{uploading ? "Uploading..." : "Choose file"}</button>
             </div>
             {importResult && <div className="settings-success" role="status">{importResult}</div>}
-=======
-            <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={handleFileSelection} />
-            <div className="drop-zone">
-              <Upload size={30} />
-              <h3>Drop your file here</h3>
-              <p>or browse from your computer</p>
-              <span>Supported formats: .xlsx, .xls, .csv</span>
-              <button type="button" className="secondary-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>{uploading ? "Uploading..." : "Choose file"}</button>
-            </div>
->>>>>>> origin/main
             <div className="transfer-footer">
               <span>{selectedFileName || "No file selected"}</span>
               <button type="button" className="primary-button" onClick={() => void sendFile(pendingFileId)} disabled={!pendingFileId || uploading}><Send size={16} /> Send to {profile?.role === "sales_executive" ? "manager" : "sales team"}</button>
@@ -654,7 +590,6 @@ function DataTransfer({ path }: { path: string }) {
           <>
             <h3>Choose what you want to export</h3>
             <div className="export-options">
-<<<<<<< HEAD
               {exportOptions.map((option) => (
                 <button type="button" className={option === exportOption ? "selected" : ""} aria-pressed={option === exportOption} onClick={() => { setExportOption(option); setError(""); }} key={option}><FileSpreadsheet size={19} /><span>{option}</span><Check size={16} /></button>
               ))}
@@ -671,16 +606,6 @@ function DataTransfer({ path }: { path: string }) {
               <span>Exports are generated from the live Mongo CRM data</span>
               <div>
                 <button className="primary-button" type="button" onClick={() => void exportCsv()} disabled={exporting}><Download size={16} /> {exporting ? "Exporting..." : profile?.role === "sales_executive" ? "Export CSV & Send" : "Export CSV"}</button>
-=======
-              {["All Leads", "Filtered Leads", "Sales Performance", "Daily Reports", "Follow-ups", "College Report", "Program Report"].map((option, index) => (
-                <button className={index === 0 ? "selected" : ""} key={option}><FileSpreadsheet size={19} /><span>{option}</span><Check size={16} /></button>
-              ))}
-            </div>
-            <div className="transfer-footer">
-              <span>Exports are generated from the live Mongo CRM data</span>
-              <div>
-                <button className="primary-button" type="button" onClick={exportLeadsCsv}><Download size={16} /> Export CSV &amp; Send</button>
->>>>>>> origin/main
               </div>
             </div>
             <div className="transfer-list">

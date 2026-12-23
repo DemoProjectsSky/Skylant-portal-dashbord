@@ -4,14 +4,6 @@
 .daily-report-summary button { cursor: pointer; color: inherit; font: inherit; }
 .daily-report-summary strong { display: block; font-size: 22px; color: #173b7a; }
 .daily-report-summary span { color: #64748b; font-size: 13px; }
-<<<<<<< HEAD
-=======
-.report-summary-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.report-summary-actions > * { min-width: 130px; padding: 12px 16px; border: 1px solid #e5eaf1; border-radius: 6px; background: #fff; text-align: left; }
-.report-summary-actions button { cursor: pointer; font: inherit; color: inherit; }
-.report-summary-actions strong { display: block; color: #173b7a; font-size: 21px; }
-.report-summary-actions span { display: block; margin-top: 3px; color: #64748b; font-size: 12px; }
->>>>>>> origin/main
 .daily-reports-page .module-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .daily-reports-page .module-toolbar select, .daily-reports-page .module-toolbar input[type="date"] { height: 40px; border: 1px solid #dbe2ec; border-radius: 6px; padding: 0 10px; color: #334155; background: #fff; }
 .daily-report-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 14px 0; background: #fff1f2; color: #b42318; border: 1px solid #fecdd3; border-radius: 6px; }

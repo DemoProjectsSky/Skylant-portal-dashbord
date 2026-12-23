@@ -143,11 +143,7 @@ export default function Workspace() {
   const reportTotal = isManager ? reports.length : 1;
 
   return <div className="module-page workspace-page">
-<<<<<<< HEAD
     <div className="page-heading-row"><div><span className="page-kicker">{profile?.role === "other" ? "OTHERS DASHBOARD" : isManager ? "TEAM OVERVIEW" : "MEETING"}</span><h2>{profile?.role === "other" ? "Others" : isManager ? "Team overview" : "Meeting"}</h2><p>{isManager ? "Review your team's meetings, daily updates and follow-up tasks." : profile?.role === "other" ? "Join manager meetings, send daily updates and manage your assigned tasks." : "Meetings, daily work and follow-ups shared with your manager."}</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => void load()} disabled={loading}><RefreshCw size={16} /> Refresh</button>{isManager && <button type="button" className="primary-button" onClick={() => setMeetingModal(true)}><Plus size={17} /> Schedule meeting</button>}</div></div>
-=======
-    <div className="page-heading-row"><div><span className="page-kicker">{profile?.role === "other" ? "OTHERS DASHBOARD" : isManager ? "TEAM OVERVIEW" : "MY WORKSPACE"}</span><h2>{profile?.role === "other" ? "Others" : isManager ? "Team overview" : "My workspace"}</h2><p>{isManager ? "Review your team's meetings, daily updates and follow-up tasks." : profile?.role === "other" ? "Join manager meetings, send daily updates and manage your assigned tasks." : "Meetings, daily work and follow-ups shared with your manager."}</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => void load()} disabled={loading}><RefreshCw size={16} /> Refresh</button>{isManager && <button type="button" className="primary-button" onClick={() => setMeetingModal(true)}><Plus size={17} /> Schedule meeting</button>}</div></div>
->>>>>>> origin/main
     {error && <div className="daily-report-error" role="alert">{error}</div>}
     {success && <div className="workspace-success" role="status">{success}</div>}
     <section className="workspace-metrics">

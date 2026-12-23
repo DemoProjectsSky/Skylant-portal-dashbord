@@ -22,10 +22,7 @@ import {
   updateGroup,
   type GroupRecord,
 } from "../lib/groupsApi";
-<<<<<<< HEAD
 import { studentContact, studentStudy, type StudentRecord } from "../lib/groupsApi";
-=======
->>>>>>> origin/main
 import "./groups.css";
 
 const courses = [
@@ -81,19 +78,7 @@ export default function GroupsAmbassadors() {
   const [editing, setEditing] = useState<GroupRecord | null>(null);
   const [draftGroup, setDraftGroup] = useState<GroupRecord | null>(null);
 
-<<<<<<< HEAD
   const [registrations, setRegistrations] = useState<StudentRecord[]>([]);
-=======
-  const [registrations, setRegistrations] = useState<
-    Array<{
-      _id: string;
-      fullName?: string;
-      name?: string;
-      email?: string;
-      phone?: string;
-    }>
-  >([]);
->>>>>>> origin/main
 
   const [modal, setModal] = useState<
     "form" | "draft" | "registrations" | null
@@ -689,11 +674,7 @@ export default function GroupsAmbassadors() {
                 {group.students?.length ? (
                   <ol>
                     {group.students.map((student, index) => (
-<<<<<<< HEAD
                       <li key={student.id ?? index}><strong>{student.name}</strong><small>{studentContact(student)}</small><small>{studentStudy(student)}</small></li>
-=======
-                      <li key={`${student}-${index}`}>{student}</li>
->>>>>>> origin/main
                     ))}
                   </ol>
                 ) : (
@@ -1236,18 +1217,10 @@ export default function GroupsAmbassadors() {
                             "Unnamed student"}
                         </strong>
 
-<<<<<<< HEAD
                         <small>{studentContact(student)}</small>
                         <small>{studentStudy(student)}</small>
                         {student.whatsapp && <small>WhatsApp: {student.whatsapp}</small>}
                         {student.message && <small>Message: {student.message}</small>}
-=======
-                        <small>
-                          {student.email ||
-                            student.phone ||
-                            "No contact"}
-                        </small>
->>>>>>> origin/main
                       </span>
 
                     </div>

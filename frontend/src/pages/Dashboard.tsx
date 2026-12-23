@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import "./reportCards.css";
-=======
->>>>>>> origin/main
 import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, BadgeCheck, CalendarClock, CheckCircle2, Plus, RefreshCw, UserPlus, Users, XCircle } from "lucide-react";
