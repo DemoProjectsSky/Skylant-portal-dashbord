@@ -1,14 +1,11 @@
 import { apiRequest } from "./api";
 
-<<<<<<< HEAD
 export type StudentRecord = { id?: string; _id?: string; name?: string; fullName?: string; email?: string; mobile?: string; phone?: string; whatsapp?: string; collegeName?: string; program?: string; yearOfStudy?: string; graduationYear?: number; city?: string; message?: string; createdAt?: string };
 
 /** Every filled detail of a student, for the second and third lines of a list row. */
 export const studentContact = (s: StudentRecord) => [s.mobile || s.phone, s.email].filter(Boolean).join(" · ") || "No contact";
 export const studentStudy = (s: StudentRecord) => [s.collegeName, s.program, s.yearOfStudy || (s.graduationYear && `Passing ${s.graduationYear}`), s.city].filter(Boolean).join(" · ");
 
-=======
->>>>>>> origin/main
 export type GroupRecord = {
   _id: string;
   groupName: string;
@@ -28,11 +25,7 @@ export type GroupRecord = {
   createdBy?: { fullName?: string; email?: string };
   createdAt: string;
   registrations: number;
-<<<<<<< HEAD
   students?: StudentRecord[];
-=======
-  students?: string[];
->>>>>>> origin/main
   progress: number;
   referralLink: string;
 };
@@ -49,10 +42,6 @@ export const createGroup = (payload: Omit<GroupRecord, "_id" | "createdAt" | "re
 
 export const updateGroup = (id: string, payload: Partial<GroupRecord>) => apiRequest<GroupRecord>(`/api/groups/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
 export const deleteGroup = (id: string) => apiRequest<void>(`/api/groups/${id}`, { method: "DELETE" });
-<<<<<<< HEAD
 export const getRegistrations = (id: string) => apiRequest<StudentRecord[]>(`/api/groups/${id}/registrations`);
-=======
-export const getRegistrations = (id: string) => apiRequest<Array<{ _id: string; fullName?: string; name?: string; email?: string; phone?: string }>>(`/api/groups/${id}/registrations`);
->>>>>>> origin/main
 export const regenerateGroupLink = (id: string) => apiRequest<GroupRecord>(`/api/groups/${id}/regenerate-link`, { method: "POST" });
 export const getGroupMembers = () => apiRequest<Array<{ _id: string; fullName: string; email?: string }>>("/api/groups/team-members");
