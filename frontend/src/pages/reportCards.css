@@ -1,0 +1,6 @@
+.report-summary-panel { padding: 20px; }
+.report-summary-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+.report-summary-actions > * { padding: 16px; border: 1px solid #dbe7fb; border-top: 3px solid #2563eb; border-radius: 10px; background: #f8fbff; text-align: left; }
+.report-summary-actions button { cursor: pointer; font: inherit; color: inherit; }
+.report-summary-actions strong { display: block; color: #173b7a; font-size: 26px; line-height: 1.1; }
+.report-summary-actions span { display: block; margin-top: 6px; color: #64748b; font-size: 12px; }
