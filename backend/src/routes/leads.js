@@ -12,6 +12,7 @@ const router = express.Router();
 router.use(authenticate);
 const managerOnly = authorize("admin", "manager");
 const isTeamMember = (user) => ["sales_executive", "other"].includes(user.role);
+<<<<<<< HEAD
 // Ambassador-link leads from a sales executive's own group belong to them, even if saved without an assignee.
 const ownLeads = (user) => [{ assignedTo: user._id }, { source: "Campus Ambassador", assignedTo: null, createdBy: user._id }];
 const readableFilter = (user) => user.role === "sales_executive"
@@ -19,6 +20,12 @@ const readableFilter = (user) => user.role === "sales_executive"
   : user.role === "other" ? { assignedTo: user._id } : {};
 // Sales executives may also work on an unassigned website lead; their first update assigns it to them.
 const claim = (user) => user.role === "sales_executive" ? { assignedTo: user._id } : {};
+=======
+const visibleFilter = (user) => isTeamMember(user) ? { assignedTo: user._id } : {};
+const readableFilter = (user) => user.role === "sales_executive"
+  ? { $or: [{ assignedTo: user._id }, { source: "Website", assignedTo: null }] }
+  : user.role === "other" ? { assignedTo: user._id } : {};
+>>>>>>> origin/main
 const allowedStatuses = ["NEW", "CONTACTED", "INTERESTED", "FOLLOW-UP", "COUNSELLING", "PAYMENT PENDING", "NOT INTERESTED", "NO RESPONSE", "CONVERTED", "CLOSED", "LOST"];
 function logActivity(req, action, recordId) {
   ActivityLog.create({ user: req.user._id, action, module: "leads", recordId: String(recordId), ip: req.ip, userAgent: req.get("user-agent") })
@@ -112,7 +119,11 @@ router.get("/follow-ups", async (req, res, next) => {
       .populate({ path: "lead", select: "name phone college course program status followUpDate assignedTo", populate: [{ path: "college", select: "collegeName" }, { path: "program", select: "programName" }, { path: "assignedTo", select: "fullName" }] })
       .populate("salesExecutive", "fullName email")
       .sort({ date: -1 })
+<<<<<<< HEAD
       .limit(Number(req.query.limit) || 0);
+=======
+      .limit(Math.min(Number(req.query.limit) || 500, 1000));
+>>>>>>> origin/main
     res.json({ success: true, data: data.map((item) => ({
       id: item._id,
       leadId: item.lead?._id,
@@ -162,13 +173,21 @@ router.patch("/:id", async (req, res, next) => {
     const updates = Object.fromEntries(Object.entries(requestUpdates).filter(([key]) => allowed.includes(key)));
     if (updates.status && !allowedStatuses.includes(updates.status)) return res.status(400).json({ success: false, message: "Invalid lead status" });
     if (updates.assignedTo) { const assignee = await User.findOne({ _id: updates.assignedTo, role: "sales_executive", isActive: true }); if (!assignee) return res.status(400).json({ success: false, message: "Assigned sales executive is invalid" }); }
+<<<<<<< HEAD
     const lead = await Lead.findOneAndUpdate({ _id: req.params.id, ...readableFilter(req.user) }, { $set: { ...updates, ...claim(req.user) } }, { new: true, runValidators: true }).populate("assignedTo", "fullName email").populate("college", "collegeName city").populate("program", "programName").populate("campaign", "name");
+=======
+    const lead = await Lead.findOneAndUpdate({ _id: req.params.id, ...visibleFilter(req.user) }, { $set: updates }, { new: true, runValidators: true }).populate("assignedTo", "fullName email").populate("college", "collegeName city").populate("program", "programName").populate("campaign", "name");
+>>>>>>> origin/main
     if (!lead) return res.status(404).json({ success: false, message: "Lead not found", error: "LEAD_NOT_FOUND" }); logActivity(req, "updated", lead._id); res.json({ success: true, message: "Lead updated successfully", data: serialize(lead) });
   } catch (error) { next(error); }
 });
 router.delete("/:id", managerOnly, async (req, res, next) => { try { const lead = await Lead.findByIdAndDelete(req.params.id); if (!lead) return res.status(404).json({ success: false, message: "Lead not found", error: "LEAD_NOT_FOUND" }); logActivity(req, "deleted", lead._id); res.json({ success: true, message: "Lead deleted successfully" }); } catch (error) { next(error); } });
 
+<<<<<<< HEAD
 router.post("/:leadId/followups", async (req, res, next) => { try { const lead = await Lead.findOne({ _id: req.params.leadId, ...readableFilter(req.user) }); if (!lead) return res.status(404).json({ success: false, message: "Lead not found", error: "LEAD_NOT_FOUND" }); const { date, notes, outcome, nextFollowUp } = req.body ?? {}; if (!String(notes || "").trim()) return res.status(400).json({ success: false, message: "Follow-up notes are required", error: "VALIDATION_ERROR" }); const followUp = await FollowUp.create({ lead: lead._id, salesExecutive: req.user._id, date: date ? new Date(date) : new Date(), notes: String(notes).trim(), outcome: String(outcome || "").trim(), ...(nextFollowUp ? { nextFollowUp: new Date(nextFollowUp) } : {}) }); const status = { converted: "CONVERTED", interested: "INTERESTED", "not interested": "NOT INTERESTED", "no response": "NO RESPONSE" }[String(outcome || "").trim().toLowerCase()] || (nextFollowUp ? "FOLLOW-UP" : lead.status === "NEW" ? "CONTACTED" : null); await Lead.findByIdAndUpdate(lead._id, { ...(nextFollowUp ? { followUpDate: new Date(nextFollowUp) } : {}), ...(status ? { status } : {}), ...claim(req.user) }); logActivity(req, "added follow-up notes", lead._id); res.status(201).json({ success: true, message: "Follow-up notes saved", data: followUp }); } catch (error) { next(error); } });
+=======
+router.post("/:leadId/followups", async (req, res, next) => { try { const lead = await Lead.findOne({ _id: req.params.leadId, ...visibleFilter(req.user) }); if (!lead) return res.status(404).json({ success: false, message: "Lead not found", error: "LEAD_NOT_FOUND" }); const { date, notes, outcome, nextFollowUp } = req.body ?? {}; if (!String(notes || "").trim()) return res.status(400).json({ success: false, message: "Follow-up notes are required", error: "VALIDATION_ERROR" }); const followUp = await FollowUp.create({ lead: lead._id, salesExecutive: req.user._id, date: date ? new Date(date) : new Date(), notes: String(notes).trim(), outcome: String(outcome || "").trim(), ...(nextFollowUp ? { nextFollowUp: new Date(nextFollowUp) } : {}) }); await Lead.findByIdAndUpdate(lead._id, { ...(nextFollowUp ? { followUpDate: new Date(nextFollowUp) } : {}), status: "FOLLOW-UP" }); logActivity(req, "added follow-up notes", lead._id); res.status(201).json({ success: true, message: "Follow-up notes saved", data: followUp }); } catch (error) { next(error); } });
+>>>>>>> origin/main
 router.get("/:leadId/followups", async (req, res, next) => { try { const data = await FollowUp.find({ lead: req.params.leadId, ...(isTeamMember(req.user) ? { salesExecutive: req.user._id } : {}) }).sort("-date"); res.json({ success: true, data }); } catch (error) { next(error); } });
 router.post("/:id/convert", managerOnly, async (req, res, next) => { try { const lead = await Lead.findById(req.params.id); if (!lead) return res.status(404).json({ success: false, message: "Lead not found", error: "LEAD_NOT_FOUND" }); const student = await Student.create({ ...req.body, fullName: req.body.fullName || lead.name, email: req.body.email || lead.email, phone: req.body.phone || lead.phone, convertedFromLead: lead._id, assignedCounselor: lead.assignedTo }); lead.status = "CONVERTED"; await lead.save(); res.status(201).json({ success: true, message: "Lead converted to student", data: student }); } catch (error) { next(error); } });
 

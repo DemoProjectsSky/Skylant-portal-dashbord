@@ -89,7 +89,11 @@ router.get("/", async (req, res, next) => {
     if (date === "This Month") start.setDate(1);
     if (["Today", "This Week", "This Month"].includes(date)) filter.createdAt = { $gte: start };
     const groups = await Group.find(filter).populate("createdBy", "fullName email").sort("-createdAt").limit(1000).lean();
+<<<<<<< HEAD
     const counts = await Registration.aggregate([{ $match: { groupId: { $in: groups.map((group) => group._id) } } }, { $sort: { createdAt: -1 } }, { $group: { _id: "$groupId", count: { $sum: 1 }, students: { $push: { id: "$_id", name: "$fullName", email: "$email", mobile: "$mobile", collegeName: "$collegeName", program: { $ifNull: ["$programInterested", "$course"] }, yearOfStudy: "$yearOfStudy", graduationYear: "$graduationYear" } } } }]);
+=======
+    const counts = await Registration.aggregate([{ $match: { groupId: { $in: groups.map((group) => group._id) } } }, { $sort: { createdAt: -1 } }, { $group: { _id: "$groupId", count: { $sum: 1 }, students: { $push: "$fullName" } } }]);
+>>>>>>> origin/main
     const countMap = new Map(counts.map((item) => [item._id.toString(), item.count]));
     const studentMap = new Map(counts.map((item) => [item._id.toString(), item.students.slice(0, 200)]));
     res.json({ success: true, data: groups.map((group) => toGroupResponse(group, countMap.get(group._id.toString()) || 0, studentMap.get(group._id.toString()))) });
@@ -156,7 +160,10 @@ router.get("/:id/registrations", requireObjectIds("id"), async (req, res, next) 
     res.json({ success: true, data: data.map((item) => ({
       _id: item._id, fullName: item.fullName, name: item.fullName, email: item.email, phone: item.mobile, mobile: item.mobile,
       collegeName: item.collegeName, program: item.programInterested || item.course, ambassadorName: item.ambassadorId?.fullName || "",
+<<<<<<< HEAD
       yearOfStudy: item.yearOfStudy, graduationYear: item.graduationYear, city: item.city, whatsapp: item.whatsappNumber, message: item.message,
+=======
+>>>>>>> origin/main
       referralCode: item.referralCode, status: item.status, createdAt: item.createdAt,
     })) });
   } catch (error) { next(error); }

@@ -55,7 +55,11 @@ function NotFound() {
 }
 
 /** Team and program management are for admin/manager only; settings and follow-ups are open to everyone with a login. */
+<<<<<<< HEAD
 const moduleRoles = (path: string): PortalRole[] => (["/sales-team", "/programs", "/reports"].includes(path) ? MANAGEMENT : ["/follow-ups", "/settings"].includes(path) ? ALL : STAFF);
+=======
+const moduleRoles = (path: string): PortalRole[] => (["/sales-team", "/programs"].includes(path) ? MANAGEMENT : ["/follow-ups", "/settings"].includes(path) ? ALL : STAFF);
+>>>>>>> origin/main
 const modulePaths = ["/sales-team", "/colleges", "/programs", "/follow-ups", "/reports", "/excel-import", "/excel-export", "/settings"];
 
 export default function App() {

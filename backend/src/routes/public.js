@@ -72,7 +72,11 @@ router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
         programId: referral?.programId || group.programId || null,
         groupId: group._id,
         ambassadorId: referral?.ambassadorId || group.ambassadorId || null,
+<<<<<<< HEAD
         yearOfStudy, referralCode: code, source: "Campus Ambassador Referral", status: "New",
+=======
+        referralCode: code, source: "Campus Ambassador Referral", status: "New",
+>>>>>>> origin/main
       });
     }
     const attribution = invite ? { referralCode: invite.code, campusAmbassador: ambassadorName } : {};
@@ -81,12 +85,17 @@ router.post("/leads", websiteLeadLimiter, async (req, res, next) => {
       return res.status(201).json({ success: true, message: "Lead submitted successfully", data: { id: duplicate._id, ambassador: ambassadorName } });
     }
 
+<<<<<<< HEAD
     // Give an ambassador lead to the sales executive who created the group, so it shows up in their list.
     const owner = invite?.group.createdBy ? await User.findOne({ _id: invite.group.createdBy, role: "sales_executive", isActive: true }).select("_id").lean() : null;
 
     const lead = await Lead.create({
       ...attribution,
       ...(owner ? { assignedTo: owner._id } : {}),
+=======
+    const lead = await Lead.create({
+      ...attribution,
+>>>>>>> origin/main
       ...(invite ? { createdBy: invite.group.createdBy } : {}),
       name: normalizedName,
       phone: normalizedPhone,

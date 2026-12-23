@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import "./reportCards.css";
+=======
+>>>>>>> origin/main
 import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useEffect, useState, type FormEvent } from "react";
 import { Download, Eye, Plus, RefreshCw, Search, X } from "lucide-react";

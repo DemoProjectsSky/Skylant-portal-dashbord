@@ -5,8 +5,12 @@ const importExportFileSchema = new mongoose.Schema({
   fileType: { type: String, default: "csv", trim: true },
   action: { type: String, enum: ["import", "export"], required: true },
   notes: { type: String, default: "" },
+<<<<<<< HEAD
   storagePath: { type: String, required: true }, // "db" = content is in `data`; older records hold a disk path
   data: { type: Buffer, select: false },
+=======
+  storagePath: { type: String, required: true },
+>>>>>>> origin/main
   uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   uploadedByName: { type: String, default: "" },
   uploadedByRole: { type: String, default: "sales_executive" },

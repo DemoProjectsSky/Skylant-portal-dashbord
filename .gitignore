@@ -9,6 +9,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 skylant-admin-portal/
+<<<<<<< HEAD
 cat >> .gitignore <<'EOF'
 *.pem
 *.key
@@ -17,3 +18,5 @@ uploads/
 coverage/
 .DS_Store
 EOF
+=======
+>>>>>>> origin/main

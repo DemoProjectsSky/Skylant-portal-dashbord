@@ -9,7 +9,10 @@ const registrationSchema = new mongoose.Schema({
   collegeId: { type: mongoose.Schema.Types.ObjectId, ref: "College", default: null },
   course: String,
   graduationYear: Number,
+<<<<<<< HEAD
   yearOfStudy: String,
+=======
+>>>>>>> origin/main
   programInterested: String,
   programId: { type: mongoose.Schema.Types.ObjectId, ref: "Program", default: null },
   groupId: { type: mongoose.Schema.Types.ObjectId, ref: "Group", default: null },

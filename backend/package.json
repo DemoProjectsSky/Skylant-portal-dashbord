@@ -18,7 +18,10 @@
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",
     "cors": "^2.8.6",
+<<<<<<< HEAD
     "csv-parse": "^7.0.3",
+=======
+>>>>>>> origin/main
     "dotenv": "^18.0.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
@@ -27,7 +30,10 @@
     "mongoose": "^9.10.1",
     "morgan": "^1.12.1",
     "multer": "^2.4.0",
+<<<<<<< HEAD
     "read-excel-file": "^9.3.32",
+=======
+>>>>>>> origin/main
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
