@@ -32,22 +32,13 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
       { label: "Profile Setting", path: "/settings", icon: Settings },
     ] },
   ] : [
-<<<<<<< HEAD
       { label: "MAIN", items: isOther ? [{ label: "My Dashboard", path: "/workspace", icon: LayoutDashboard }] : [{ label: isManager ? "Manager Dashboard" : "My Dashboard", path: isManager ? "/dashboard" : "/sales-dashboard", icon: LayoutDashboard }, { label: "Meeting", path: "/workspace", icon: BriefcaseBusiness }] },
       ...(!isOther ? [{ label: "LEAD MANAGEMENT", items: [{ label: isManager ? "All Leads" : "My Leads", path: "/leads", icon: Users }] }] : []),
-=======
-      { label: "MAIN", items: isOther ? [{ label: "My Dashboard", path: "/workspace", icon: LayoutDashboard }] : [{ label: isManager ? "Manager Dashboard" : "My Dashboard", path: isManager ? "/dashboard" : "/sales-dashboard", icon: LayoutDashboard }, { label: isManager ? "Meeting" : "My Workspace", path: "/workspace", icon: BriefcaseBusiness }] },
-      ...(!isOther ? [{ label: "LEAD MANAGEMENT", items: [{ label: isManager ? "All Leads" : "My Leads", path: isManager ? "/leads" : "/sales-dashboard", icon: Users }] }] : []),
->>>>>>> origin/main
       ...(isSales ? [{ label: "SALES OPERATIONS", items: [{ label: "Groups & Campus Ambassadors", path: "/groups-campus-ambassadors", icon: FolderKanban }] }] : []),
       ...(isManager ? [{ label: "MANAGEMENT", items: [{ label: "Sales Team", path: "/sales-team", icon: BarChart3 }, { label: "Colleges", path: "/colleges", icon: Building2 }, { label: "Programs", path: "/programs", icon: BookOpen }] }] : []),
       ...(isSales ? [{ label: "RESOURCES", items: [{ label: "Colleges", path: "/colleges", icon: Building2 }] }] : []),
       { label: "ACTIVITY", items: [{ label: "Daily Reports", path: "/daily-reports", icon: CalendarCheck }, { label: "Follow-ups", path: "/follow-ups", icon: CalendarCheck }, { label: "Chat", path: "/chat", icon: MessageSquare }] },
-<<<<<<< HEAD
       ...(!isOther ? [{ label: "REPORTS", items: [...(isManager ? [{ label: "Reports", path: "/reports", icon: FileBarChart }] : []), { label: "Excel Import", path: "/excel-import", icon: FileUp }, { label: "Excel Export", path: "/excel-export", icon: FileDown }] }] : []),
-=======
-      ...(!isOther ? [{ label: "REPORTS", items: [{ label: "Reports", path: "/reports", icon: FileBarChart }, { label: "Excel Import", path: "/excel-import", icon: FileUp }, { label: "Excel Export", path: "/excel-export", icon: FileDown }] }] : []),
->>>>>>> origin/main
       ...(profile.role === "admin" ? [{ label: "ADMINISTRATION", items: [{ label: "Account Management", path: "/admin/accounts", icon: ShieldCheck }] }] : []),
       { label: "SYSTEM", items: [{ label: "Settings", path: "/settings", icon: Settings }] },
     ];

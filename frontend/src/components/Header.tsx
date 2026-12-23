@@ -7,11 +7,7 @@ import { getNotifications, markNotificationRead, notificationTarget, type AppNot
 import Avatar from "./Avatar";
 import { useChat } from "../context/chatStore";
 
-<<<<<<< HEAD
 const titles: Record<string, string> = { "/dashboard": "Dashboard", "/sales-dashboard": "My Dashboard", "/workspace": "Meeting", "/leads": "Lead Management", "/sales-team": "Sales Team", "/colleges": "Colleges", "/programs": "Programs", "/daily-reports": "Daily Reports", "/follow-ups": "Follow-ups", "/chat": "Chat", "/reports": "Reports", "/excel-import": "Excel Import", "/excel-export": "Excel Export", "/settings": "Settings", "/notifications": "Notifications", "/groups-campus-ambassadors": "Groups & Campus Ambassadors" };
-=======
-const titles: Record<string, string> = { "/dashboard": "Dashboard", "/sales-dashboard": "My Dashboard", "/workspace": "My Workspace", "/leads": "Lead Management", "/sales-team": "Sales Team", "/colleges": "Colleges", "/programs": "Programs", "/daily-reports": "Daily Reports", "/follow-ups": "Follow-ups", "/chat": "Chat", "/reports": "Reports", "/excel-import": "Excel Import", "/excel-export": "Excel Export", "/settings": "Settings", "/notifications": "Notifications", "/groups-campus-ambassadors": "Groups & Campus Ambassadors" };
->>>>>>> origin/main
 const roleLabels: Record<string, string> = { sales_executive: "Sales executive", other: "Other team member", admin: "Administrator", manager: "Manager" };
 
 export default function Header({ onMenu, profile }: { onMenu: () => void; profile: PortalProfile }) {
