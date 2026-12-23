@@ -1,35 +1,18 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-<<<<<<< HEAD
-=======
-const crypto = require("crypto");
->>>>>>> origin/main
 const multer = require("multer");
 const ImportExportFile = require("../models/ImportExportFile");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
 const ActivityLog = require("../models/ActivityLog");
-<<<<<<< HEAD
 const { importLeads } = require("../services/leadImport");
-=======
->>>>>>> origin/main
 const { authenticate, authorize } = require("../middleware/auth");
 
 const router = express.Router();
 router.use(authenticate, authorize("admin", "manager", "sales_executive")); // Excel import/export belongs to management and sales; "other" accounts have no UI for it
-<<<<<<< HEAD
 const upload = multer({
   storage: multer.memoryStorage(), // the server disk is wiped on redeploy, so files are stored in MongoDB
-=======
-const uploadDirectory = path.join(__dirname, "../../uploads");
-fs.mkdirSync(uploadDirectory, { recursive: true });
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadDirectory,
-    filename: (req, file, callback) => callback(null, `${Date.now()}-${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
-  }),
->>>>>>> origin/main
   limits: { fileSize: 15 * 1024 * 1024 },
   fileFilter: (req, file, callback) => {
     const extension = path.extname(file.originalname).toLowerCase();
@@ -109,52 +92,29 @@ router.post("/upload", handleUpload, async (req, res, next) => {
   try {
     const { action, notes } = req.body ?? {};
     if (!req.file || !["import", "export"].includes(action)) {
-<<<<<<< HEAD
-=======
-      if (req.file) fs.unlinkSync(req.file.path);
->>>>>>> origin/main
       return res.status(400).json({ success: false, message: "A file and valid action are required", error: "INVALID_FILE_DATA" });
     }
 
     // Check the real content, not just the extension: .xlsx is a zip ("PK"), .xls an OLE file, .csv must be plain text.
-<<<<<<< HEAD
     const sample = req.file.buffer.subarray(0, 4096);
-=======
-    const head = Buffer.alloc(4096);
-    const fd = fs.openSync(req.file.path, "r");
-    const bytesRead = fs.readSync(fd, head, 0, 4096, 0);
-    fs.closeSync(fd);
-    const sample = head.subarray(0, bytesRead);
->>>>>>> origin/main
     const kind = path.extname(req.file.originalname).slice(1).toLowerCase();
     const looksValid = kind === "xlsx" ? sample.subarray(0, 2).toString("latin1") === "PK"
       : kind === "xls" ? sample.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0]))
       : !sample.includes(0); // csv: no NUL bytes
     if (!looksValid) {
-<<<<<<< HEAD
       return res.status(400).json({ success: false, message: `This file is not a valid .${kind} file`, error: "UNSUPPORTED_FILE" });
     }
 
     // Import first: if the file cannot be read, nothing is saved.
     const importSummary = action === "import" ? await importLeads(req.file.buffer, req.file.originalname, req.user) : undefined;
 
-=======
-      fs.unlinkSync(req.file.path);
-      return res.status(400).json({ success: false, message: `This file is not a valid .${kind} file`, error: "UNSUPPORTED_FILE" });
-    }
-
->>>>>>> origin/main
     const record = await ImportExportFile.create({
       fileName: path.basename(req.file.originalname),
       fileType: path.extname(req.file.originalname).slice(1).toLowerCase(),
       action,
       notes: notes || "",
-<<<<<<< HEAD
       storagePath: "db",
       data: req.file.buffer,
-=======
-      storagePath: req.file.path,
->>>>>>> origin/main
       size: req.file.size,
       uploadedBy: req.user._id,
       uploadedByName: req.user.fullName,
@@ -162,14 +122,8 @@ router.post("/upload", handleUpload, async (req, res, next) => {
       status: "draft",
     });
 
-<<<<<<< HEAD
     res.status(201).json({ success: true, data: { ...mapFile(record), importSummary } });
   } catch (error) {
-=======
-    res.status(201).json({ success: true, data: mapFile(record) });
-  } catch (error) {
-    if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
->>>>>>> origin/main
     next(error);
   }
 });
@@ -214,16 +168,10 @@ router.patch("/:id/send", async (req, res, next) => {
 
 router.get("/:id/download", async (req, res, next) => {
   try {
-<<<<<<< HEAD
     const record = await ImportExportFile.findById(req.params.id).select("+data");
     if (!record) return res.status(404).json({ success: false, message: "File not found", error: "FILE_NOT_FOUND" });
     if (!canReadFile(record, req.user)) return res.status(403).json({ success: false, message: "You do not have access to this file", error: "FORBIDDEN" });
     if (record.data) return res.attachment(record.fileName).send(record.data);
-=======
-    const record = await ImportExportFile.findById(req.params.id);
-    if (!record) return res.status(404).json({ success: false, message: "File not found", error: "FILE_NOT_FOUND" });
-    if (!canReadFile(record, req.user)) return res.status(403).json({ success: false, message: "You do not have access to this file", error: "FORBIDDEN" });
->>>>>>> origin/main
     if (!fs.existsSync(record.storagePath)) return res.status(404).json({ success: false, message: "Stored file is no longer available", error: "FILE_MISSING" });
     res.download(record.storagePath, record.fileName);
   } catch (error) {
