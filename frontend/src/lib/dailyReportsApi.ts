@@ -5,6 +5,7 @@ export type DailyReport = {
   salesExecutiveId: string;
   salesExecutiveName: string;
   email?: string;
+  team?: "sales" | "other";
   date: string;
   leadsAssigned: number;
   callsMade: number;
@@ -27,7 +28,7 @@ export type DailyReportsResponse = {
   summary: { submitted: number; pending: number; totalSalesExecutives: number };
 };
 
-export type DailyReportFilters = { search?: string; date?: string; from?: string; to?: string; status?: string; salesExecutiveId?: string };
+export type DailyReportFilters = { search?: string; date?: string; from?: string; to?: string; status?: string; salesExecutiveId?: string; team?: "sales" | "other" };
 
 export const getDailyReports = (filters: DailyReportFilters = {}) => {
   const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => Boolean(value)) as string[][]).toString();
@@ -36,7 +37,7 @@ export const getDailyReports = (filters: DailyReportFilters = {}) => {
 
 export const getDailyReport = (id: string) => apiRequest<DailyReport>(`/api/daily-reports/${encodeURIComponent(id)}`);
 
-export const submitDailyReport = (payload: Omit<DailyReport, "id" | "salesExecutiveId" | "salesExecutiveName" | "email" | "status" | "managerResponse" | "reviewedByName" | "reviewedAt" | "createdAt" | "updatedAt">) =>
+export const submitDailyReport = (payload: Omit<DailyReport, "id" | "salesExecutiveId" | "salesExecutiveName" | "email" | "team" | "status" | "managerResponse" | "reviewedByName" | "reviewedAt" | "createdAt" | "updatedAt">) =>
   apiRequest<DailyReport>("/api/daily-reports", { method: "POST", body: JSON.stringify(payload) });
 
 export const reviewDailyReport = (id: string, status: "approved" | "rejected", response: string) =>
