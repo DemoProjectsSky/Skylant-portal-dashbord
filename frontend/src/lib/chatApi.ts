@@ -1,6 +1,6 @@
 import { apiFetchBlob, apiRequest } from "./api";
 
-export type ChatPerson = { _id: string; id: string; fullName: string; email?: string; role: string; online?: boolean };
+export type ChatPerson = { _id: string; id: string; fullName: string; email?: string; role: string; domain?: string; online?: boolean };
 export type ChatAttachment = { fileId: string; name: string; contentType: string; size: number; kind: "image" | "file" };
 export type ChatMessage = {
   id: string; conversationId: string; senderId: string; senderName?: string; receiverId: string; content: string;

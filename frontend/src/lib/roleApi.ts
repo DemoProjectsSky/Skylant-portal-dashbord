@@ -11,6 +11,7 @@ export type PortalProfile = {
   phone?: string | null;
   photo_url?: string;
   role: PortalRole;
+  domain?: string;
   is_active?: boolean;
   must_change_password?: boolean;
 };

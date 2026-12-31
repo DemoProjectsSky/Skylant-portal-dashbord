@@ -321,7 +321,17 @@ function ModuleTable({ path }: { path: string }) {
   );
 }
 
-type AttendanceRow = { id: string; employeeName: string; email: string; role: "sales_executive" | "other"; loginAt: string | null; logoutAt: string | null };
+type AttendanceRow = { id: string; employeeName: string; email: string; role: "sales_executive" | "other"; domain?: string; loginAt: string | null; logoutAt: string | null };
+
+function downloadReportCsv(fileName: string, columns: [string, string][], rows: Record<string, unknown>[]) {
+  const file = new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(file);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 
 function Reports() {
   const [profile, setProfile] = useState<PortalProfile | null>(null);
@@ -329,6 +339,12 @@ function Reports() {
   const [attendance, setAttendance] = useState<AttendanceRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [fileSearch, setFileSearch] = useState("");
+  const [fileStatus, setFileStatus] = useState("all");
+  const [fileAudience, setFileAudience] = useState("all");
+  const [attendanceSearch, setAttendanceSearch] = useState("");
+  const [attendanceTeam, setAttendanceTeam] = useState("all");
+  const [attendanceSession, setAttendanceSession] = useState("all");
   const isManager = profile?.role === "admin" || profile?.role === "manager";
 
   const load = async (silent = false) => {
@@ -357,6 +373,43 @@ function Reports() {
     }).catch(() => setLoading(false));
   }, []);
 
+  const visibleFiles = files.filter((file) => {
+    const term = fileSearch.trim().toLowerCase();
+    const audience = file.status === "draft" ? "draft" : file.recipientRole === "sales_executive" ? "sales" : "management";
+    return (!term || `${file.fileName} ${file.uploadedByName ?? ""}`.toLowerCase().includes(term))
+      && (fileStatus === "all" || file.status === fileStatus)
+      && (fileAudience === "all" || audience === fileAudience);
+  });
+  const visibleAttendance = attendance.filter((session) => {
+    const term = attendanceSearch.trim().toLowerCase();
+    const status = !session.loginAt ? "never" : session.logoutAt ? "completed" : "active";
+    return (!term || `${session.employeeName} ${session.email} ${session.domain ?? ""}`.toLowerCase().includes(term))
+      && (attendanceTeam === "all" || session.role === attendanceTeam)
+      && (attendanceSession === "all" || status === attendanceSession);
+  });
+  const exportFiles = () => downloadReportCsv(`manager-import-files-${new Date().toISOString().slice(0, 10)}.csv`, [
+    ["File", "fileName"], ["Sent by", "uploadedBy"], ["Sent to", "sentTo"], ["Status", "status"], ["Sent at", "sentAt"], ["Type", "fileType"], ["Size bytes", "size"],
+  ], visibleFiles.map((file) => ({
+    fileName: file.fileName,
+    uploadedBy: file.uploadedByName || "Unknown user",
+    sentTo: file.status === "sent" ? (file.recipientRole === "sales_executive" ? "Sales team" : "Management") : "Draft",
+    status: file.status,
+    sentAt: file.sentAt ? new Date(file.sentAt).toLocaleString() : "Not sent",
+    fileType: file.fileType,
+    size: file.size,
+  })));
+  const exportAttendance = () => downloadReportCsv(`manager-attendance-${new Date().toISOString().slice(0, 10)}.csv`, [
+    ["Employee", "employeeName"], ["Team", "team"], ["Domain", "domain"], ["Email", "email"], ["Login time", "loginAt"], ["Logout time", "logoutAt"], ["Session", "session"],
+  ], visibleAttendance.map((row) => ({
+    employeeName: row.employeeName,
+    team: row.role === "other" ? "Other team" : "Sales team",
+    domain: row.domain || "",
+    email: row.email,
+    loginAt: row.loginAt ? new Date(row.loginAt).toLocaleString() : "",
+    logoutAt: row.logoutAt ? new Date(row.logoutAt).toLocaleString() : "",
+    session: !row.loginAt ? "Never logged in" : row.logoutAt ? "Completed" : "Active",
+  })));
+
   if (!isManager && !loading) {
     return <div className="empty-state-panel"><strong>Manager reports</strong><span>These reports are available to manager and admin accounts.</span></div>;
   }
@@ -364,8 +417,8 @@ function Reports() {
   return <div className="module-page manager-reports-page">
     <div className="page-heading-row"><div><span className="page-kicker">REPORTS</span><h2>Manager reports</h2><p>Shared import files and sales team attendance from the live database.</p></div><button type="button" className="secondary-button" onClick={() => void load()} disabled={loading}>Refresh</button></div>
     {error ? <div className="daily-report-error">{error}</div> : null}
-    <section className="panel table-panel"><div className="panel-heading"><div><h3>Import files</h3><p>Files sent by management or received from sales.</p></div></div><div className="table-scroll"><table><thead><tr><th>File</th><th>Sent by</th><th>Sent to</th><th>Sent at</th><th>Download</th></tr></thead><tbody>{loading ? <tr><td colSpan={5}>Loading import report...</td></tr> : files.length ? files.map((file) => <tr key={file.id}><td><strong>{file.fileName}</strong></td><td>{file.uploadedByName || "Unknown user"}</td><td>{file.status === "sent" ? (file.recipientRole === "sales_executive" ? "Sales team" : "Management") : "Draft"}</td><td>{file.sentAt ? new Date(file.sentAt).toLocaleString() : "Not sent"}</td><td>{file.status === "sent" && <button type="button" className="icon-button" title="Download file" onClick={() => void apiDownloadFile(`/api/files/${encodeURIComponent(file.id)}/download`, file.fileName).catch((downloadError) => setError(downloadError instanceof Error ? downloadError.message : "Unable to download file."))}><Download size={16} /></button>}</td></tr>) : <tr><td colSpan={5}><div className="empty-state"><strong>No import files found</strong><span>Sent imports will appear here.</span></div></td></tr>}</tbody></table></div></section>
-    <section className="panel table-panel attendance-report-panel"><div className="panel-heading"><div><h3>Sales &amp; other team login &amp; logout</h3><p>Every session is listed; team members without a login are also shown.</p></div></div><div className="table-scroll"><table><thead><tr><th>Employee</th><th>Team</th><th>Email</th><th>Login time</th><th>Logout time</th><th>Session</th></tr></thead><tbody>{loading ? <tr><td colSpan={6}>Loading attendance...</td></tr> : attendance.length ? attendance.map((session) => <tr key={session.id}><td><strong>{session.employeeName}</strong></td><td>{session.role === "other" ? "Other team" : "Sales team"}</td><td>{session.email}</td><td>{formatDateTime(session.loginAt)}</td><td>{session.logoutAt ? formatDateTime(session.logoutAt) : "-"}</td><td><TableStatus value={!session.loginAt ? "Never logged in" : session.logoutAt ? "Completed" : "Active"} /></td></tr>) : <tr><td colSpan={6}><div className="empty-state"><strong>No team members found</strong><span>Active Sales and Other team accounts will appear here.</span></div></td></tr>}</tbody></table></div></section>
+    <section className="panel table-panel"><div className="panel-heading"><div><h3>Import files</h3><p>Files sent by management or received from sales.</p></div><button type="button" className="secondary-button" onClick={exportFiles} disabled={!visibleFiles.length}><Download size={15} /> Export CSV</button></div><div className="toolbar module-toolbar"><label className="table-search"><Search size={17} /><input value={fileSearch} onChange={(event) => setFileSearch(event.target.value)} placeholder="Search file name or sender..." /></label><select value={fileStatus} onChange={(event) => setFileStatus(event.target.value)} aria-label="Filter import file status"><option value="all">All statuses</option><option value="sent">Sent</option><option value="draft">Draft</option></select><select value={fileAudience} onChange={(event) => setFileAudience(event.target.value)} aria-label="Filter import file recipient"><option value="all">All recipients</option><option value="sales">Sales team</option><option value="management">Management</option><option value="draft">Draft</option></select></div><div className="table-scroll"><table><thead><tr><th>File</th><th>Sent by</th><th>Sent to</th><th>Sent at</th><th>Download</th></tr></thead><tbody>{loading ? <tr><td colSpan={5}>Loading import report...</td></tr> : visibleFiles.length ? visibleFiles.map((file) => <tr key={file.id}><td><strong>{file.fileName}</strong></td><td>{file.uploadedByName || "Unknown user"}</td><td>{file.status === "sent" ? (file.recipientRole === "sales_executive" ? "Sales team" : "Management") : "Draft"}</td><td>{file.sentAt ? new Date(file.sentAt).toLocaleString() : "Not sent"}</td><td>{file.status === "sent" && <button type="button" className="icon-button" title="Download file" onClick={() => void apiDownloadFile(`/api/files/${encodeURIComponent(file.id)}/download`, file.fileName).catch((downloadError) => setError(downloadError instanceof Error ? downloadError.message : "Unable to download file."))}><Download size={16} /></button>}</td></tr>) : <tr><td colSpan={5}><div className="empty-state"><strong>{files.length ? "No import files match these filters" : "No import files found"}</strong><span>{files.length ? "Try changing the active filters." : "Sent imports will appear here."}</span></div></td></tr>}</tbody></table></div></section>
+    <section className="panel table-panel attendance-report-panel"><div className="panel-heading"><div><h3>Sales &amp; other team login &amp; logout</h3><p>Every session is listed; team members without a login are also shown.</p></div><button type="button" className="secondary-button" onClick={exportAttendance} disabled={!visibleAttendance.length}><Download size={15} /> Export CSV</button></div><div className="toolbar module-toolbar"><label className="table-search"><Search size={17} /><input value={attendanceSearch} onChange={(event) => setAttendanceSearch(event.target.value)} placeholder="Search employee, email or domain..." /></label><select value={attendanceTeam} onChange={(event) => setAttendanceTeam(event.target.value)} aria-label="Filter attendance team"><option value="all">All teams</option><option value="sales_executive">Sales team</option><option value="other">Other team</option></select><select value={attendanceSession} onChange={(event) => setAttendanceSession(event.target.value)} aria-label="Filter attendance session"><option value="all">All sessions</option><option value="active">Active</option><option value="completed">Completed</option><option value="never">Never logged in</option></select></div><div className="table-scroll"><table><thead><tr><th>Employee</th><th>Team</th><th>Domain</th><th>Email</th><th>Login time</th><th>Logout time</th><th>Session</th></tr></thead><tbody>{loading ? <tr><td colSpan={7}>Loading attendance...</td></tr> : visibleAttendance.length ? visibleAttendance.map((session) => <tr key={session.id}><td><strong>{session.employeeName}</strong></td><td>{session.role === "other" ? "Other team" : "Sales team"}</td><td>{session.domain || "-"}</td><td>{session.email}</td><td>{formatDateTime(session.loginAt)}</td><td>{session.logoutAt ? formatDateTime(session.logoutAt) : "-"}</td><td><TableStatus value={!session.loginAt ? "Never logged in" : session.logoutAt ? "Completed" : "Active"} /></td></tr>) : <tr><td colSpan={7}><div className="empty-state"><strong>{attendance.length ? "No sessions match these filters" : "No team members found"}</strong><span>{attendance.length ? "Try changing the active filters." : "Active Sales and Other team accounts will appear here."}</span></div></td></tr>}</tbody></table></div></section>
   </div>;
 }
 

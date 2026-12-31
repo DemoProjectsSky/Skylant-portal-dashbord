@@ -20,7 +20,7 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
   const isSales = profile.role === "sales_executive";
   const isOther = profile.role === "other";
   const displayName = profile.full_name?.trim() || (isManager ? "Manager" : isOther ? "Team member" : "Sales team");
-  const roleLabel = isManager ? "Management" : isOther ? "Other team member" : "Sales executive";
+  const roleLabel = profile.domain?.trim() || (isManager ? "Management" : isOther ? "Other team member" : "Sales executive");
   const initials = displayName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   const groups = isOther ? [
     { label: "OTHERS", items: [

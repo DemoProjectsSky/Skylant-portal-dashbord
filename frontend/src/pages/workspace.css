@@ -72,6 +72,20 @@
 .workspace-modal input, .workspace-modal select, .workspace-modal textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; background: white; color: var(--text); font: inherit; font-size: 12px; }
 .workspace-modal textarea { resize: vertical; }
 .workspace-modal select[multiple] { min-height: 96px; }
+.meeting-participant-picker { display: grid; min-width: 0; gap: 7px; margin: 0; padding: 0; border: 0; }
+.meeting-participant-picker legend { margin-bottom: 1px; color: #475569; font-size: 11px; font-weight: 700; }
+.workspace-modal .meeting-participant-option { display: flex; min-width: 0; min-height: 42px; align-items: center; gap: 9px; padding: 7px 10px; color: var(--text); cursor: pointer; }
+.workspace-modal .meeting-participant-option input { width: 16px; height: 16px; min-height: 16px; flex: none; margin: 0; padding: 0; accent-color: var(--blue); }
+.meeting-participant-all { border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
+.meeting-participant-all > span { flex: 1; }
+.meeting-participant-all > small, .meeting-participant-picker > small { color: var(--muted); font-size: 10px; font-weight: 500; }
+.meeting-participant-list { max-height: 188px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.meeting-participant-list .meeting-participant-option + .meeting-participant-option { border-top: 1px solid #eef2f7; }
+.meeting-participant-option > span { display: block; min-width: 0; }
+.meeting-participant-option strong, .meeting-participant-option span small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meeting-participant-option strong { color: var(--text); font-size: 12px; }
+.meeting-participant-option span small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500; }
+.meeting-participant-empty { margin: 0; padding: 12px; color: var(--muted); font-size: 11px; }
 .workspace-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 900px) { .workspace-columns { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .workspace-page .heading-actions { width: 100%; }.workspace-page .heading-actions .primary-button { flex: 1 1 180px; }.workspace-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }.workspace-metrics button { min-height: 76px; padding: 12px; }.workspace-metrics span { align-items: flex-start; font-size: 10px; }.workspace-metrics strong { font-size: 19px; }.workspace-meeting { grid-template-columns: 40px minmax(0, 1fr); gap: 9px; }.workspace-meeting-date { height: 40px; }.workspace-meeting-title { flex-direction: column; }.workspace-form-grid { grid-template-columns: 1fr; }.workspace-modal { padding: 18px; }.workspace-meeting-actions { align-items: flex-start; flex-direction: column; }.workspace-meeting-actions > span { text-align: left; } }
