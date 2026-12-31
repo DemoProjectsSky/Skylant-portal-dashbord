@@ -13,6 +13,7 @@ function serialize(task) {
     id: String(task._id),
     title: task.title,
     description: task.description,
+    domain: task.domain || "",
     assignedTo: task.assignedTo ? { id: String(task.assignedTo._id), fullName: task.assignedTo.fullName, email: task.assignedTo.email } : null,
     assignedBy: task.assignedBy ? { id: String(task.assignedBy._id), fullName: task.assignedBy.fullName } : null,
     dueDate: task.dueDate || null,
@@ -28,8 +29,8 @@ const taskQuery = () => OtherTeamTask.find()
 
 router.get("/members", authorize("admin", "manager"), async (req, res, next) => {
   try {
-    const members = await User.find({ role: "other", isActive: true }).select("fullName email").sort("fullName").lean();
-    res.json({ success: true, data: members.map((member) => ({ id: String(member._id), fullName: member.fullName, email: member.email })) });
+    const members = await User.find({ role: "other", isActive: true }).select("fullName email domain").sort("fullName").lean();
+    res.json({ success: true, data: members.map((member) => ({ id: String(member._id), fullName: member.fullName, email: member.email, domain: member.domain || "" })) });
   } catch (error) { next(error); }
 });
 
@@ -47,9 +48,10 @@ router.post("/", authorize("admin", "manager"), async (req, res, next) => {
   try {
     const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
     const description = typeof req.body.description === "string" ? req.body.description.trim() : "";
+    const requestedDomain = typeof req.body.domain === "string" ? req.body.domain.trim() : "";
     const assignedTo = String(req.body.assignedTo || "");
     const dueDateValue = req.body.dueDate ? String(req.body.dueDate) : "";
-    if (!title || title.length > 120 || description.length > 3000) {
+    if (!title || title.length > 120 || description.length > 3000 || requestedDomain.length > 100) {
       return res.status(400).json({ success: false, message: "Enter a task title and keep it within the allowed length", error: "VALIDATION_ERROR" });
     }
     if (!mongoose.isValidObjectId(assignedTo)) {
@@ -61,9 +63,11 @@ router.post("/", authorize("admin", "manager"), async (req, res, next) => {
       dueDate = new Date(`${dueDateValue}T23:59:59.999Z`);
       if (Number.isNaN(dueDate.getTime())) return res.status(400).json({ success: false, message: "Enter a valid due date", error: "VALIDATION_ERROR" });
     }
-    const member = await User.findOne({ _id: assignedTo, role: "other", isActive: true }).select("_id");
+    const member = await User.findOne({ _id: assignedTo, role: "other", isActive: true }).select("_id domain");
     if (!member) return res.status(400).json({ success: false, message: "Selected account is not an active Other team member", error: "INVALID_ASSIGNEE" });
-    const task = await OtherTeamTask.create({ title, description, assignedTo: member._id, assignedBy: req.user._id, dueDate });
+    const domain = requestedDomain || member.domain || "";
+    if (!domain) return res.status(400).json({ success: false, message: "Choose or enter a task domain", error: "VALIDATION_ERROR" });
+    const task = await OtherTeamTask.create({ title, description, domain, assignedTo: member._id, assignedBy: req.user._id, dueDate });
     await Notification.create({
       recipient: member._id,
       sender: req.user._id,

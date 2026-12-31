@@ -14,7 +14,7 @@ const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
 const BCRYPT_ROUNDS = 12;
 
-const SAFE_FIELDS = "fullName email phone photoUrl role isActive mustChangePassword createdAt updatedAt";
+const SAFE_FIELDS = "fullName email phone photoUrl role domain isActive mustChangePassword createdAt updatedAt";
 /** Only an image uploaded to this portal may be an employee photo ("" removes it). */
 function cleanPhotoUrl(value) {
   const url = String(value || "").trim();
@@ -29,6 +29,7 @@ const serialize = (user) => ({
   phone: user.phone || "",
   photoUrl: user.photoUrl || "",
   role: user.role,
+  domain: user.domain || "",
   isActive: user.isActive,
   mustChangePassword: Boolean(user.mustChangePassword),
   createdAt: user.createdAt,
@@ -68,6 +69,12 @@ function cleanRole(value) {
   if (!MANAGED_ROLES.includes(value)) throw httpError(400, "Role must be manager, sales_executive or other", "INVALID_ROLE");
   return value;
 }
+function cleanDomain(value, role) {
+  if (role !== "other") return "";
+  const domain = cleanText(value, 100);
+  if (!domain) throw httpError(400, "Choose an Other Team domain", "VALIDATION_ERROR");
+  return domain;
+}
 
 /** Audit trail. Stores WHAT happened and to WHOM, never a password or hash. Failures are logged but never block the action. */
 async function audit(req, action, target, details = {}) {
@@ -93,6 +100,7 @@ async function createAccount(req, body) {
   const email = cleanEmail(body.email);
   const phone = cleanPhone(body.phone);
   const role = cleanRole(body.role);
+  const domain = cleanDomain(body.domain, role);
   const photoUrl = cleanPhotoUrl(body.photoUrl);
   const supplied = body.password !== undefined && body.password !== null && body.password !== "";
   if (supplied) assertPassword(body.password);
@@ -100,7 +108,7 @@ async function createAccount(req, body) {
   const temporaryPassword = supplied ? null : generateTempPassword();
   let user;
   try {
-    user = await User.create({ fullName, email, phone, photoUrl, role, mustChangePassword: true, passwordHash: await bcrypt.hash(supplied ? body.password : temporaryPassword, BCRYPT_ROUNDS) });
+    user = await User.create({ fullName, email, phone, photoUrl, role, domain, mustChangePassword: true, passwordHash: await bcrypt.hash(supplied ? body.password : temporaryPassword, BCRYPT_ROUNDS) });
   } catch (error) {
     if (error.code === 11000) throw httpError(409, "An account with this email already exists", "EMAIL_EXISTS");
     throw error;
@@ -120,6 +128,7 @@ async function updateAccount(req, target, body) {
     if (await User.exists({ email: updates.email, _id: { $ne: target._id } })) throw httpError(409, "Email is already in use", "EMAIL_EXISTS");
   }
   if (body.role !== undefined) updates.role = cleanRole(body.role);
+  if (body.domain !== undefined || updates.role !== undefined) updates.domain = cleanDomain(body.domain ?? target.domain, updates.role ?? target.role);
   if (!Object.keys(updates).length) throw httpError(400, "No valid changes were provided", "VALIDATION_ERROR");
   const before = { role: target.role };
   try { await User.updateOne({ _id: target._id }, { $set: updates }, { runValidators: true }); }

@@ -16,7 +16,7 @@ router.get("/", async (req, res, next) => {
   try {
     const filter = {};
     const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
-    if (search) { const rx = new RegExp(escapeRegex(search), "i"); filter.$or = [{ fullName: rx }, { email: rx }, { phone: rx }]; }
+    if (search) { const rx = new RegExp(escapeRegex(search), "i"); filter.$or = [{ fullName: rx }, { email: rx }, { phone: rx }, { domain: rx }]; }
     if (typeof req.query.role === "string" && req.query.role) { if (!ROLES.includes(req.query.role)) throw httpError(400, "Unknown role filter", "VALIDATION_ERROR"); filter.role = req.query.role; }
     if (req.query.status === "active") filter.isActive = true;
     else if (req.query.status === "inactive") filter.isActive = false;

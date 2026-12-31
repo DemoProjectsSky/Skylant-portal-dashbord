@@ -2,11 +2,11 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { BriefcaseBusiness, Check, Clock3, Plus, RefreshCw } from "lucide-react";
 import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useProfile } from "../context/ProfileContext";
-import { assignOtherTeamTask, completeOtherTeamTask, getOtherTeamMembers, getOtherTeamTasks, type OtherTeamMember, type OtherTeamTask } from "../lib/otherTeamTasksApi";
+import { assignOtherTeamTask, completeOtherTeamTask, getOtherTeamMembers, getOtherTeamTasks, OTHER_TEAM_DOMAINS, type OtherTeamMember, type OtherTeamTask } from "../lib/otherTeamTasksApi";
 import { formatDate, formatDateTime } from "../lib/dateFormat";
 import "./otherTeamTasks.css";
 
-const emptyForm = { title: "", description: "", assignedTo: "", dueDate: "" };
+const emptyForm = { title: "", description: "", domain: "", assignedTo: "", dueDate: "" };
 
 export default function OtherTeamTasks() {
   const profile = useProfile();
@@ -93,7 +93,8 @@ export default function OtherTeamTasks() {
         <div className="panel-heading"><div><h3>Assign a task</h3><p>Send work to an active Other team member.</p></div><Plus size={18} /></div>
         <form className="other-task-form" onSubmit={submit}>
           <label>Task title<input required maxLength={120} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="What needs to be done?" /></label>
-          <label>Assign to<select required value={form.assignedTo} onChange={(event) => setForm({ ...form, assignedTo: event.target.value })}><option value="">Choose a team member</option>{members.map((member) => <option key={member.id} value={member.id}>{member.fullName} · {member.email}</option>)}</select></label>
+          <label>Assign to<select required value={form.assignedTo} onChange={(event) => { const member = members.find((item) => item.id === event.target.value); setForm((current) => ({ ...current, assignedTo: event.target.value, domain: member?.domain || "" })); }}><option value="">Choose a team member</option>{members.map((member) => <option key={member.id} value={member.id}>{member.fullName} · {member.email}</option>)}</select></label>
+          <label>Domain<input required list="other-team-task-domains" maxLength={100} value={form.domain} onChange={(event) => setForm({ ...form, domain: event.target.value })} placeholder="Auto-filled from member, or type a domain" /><datalist id="other-team-task-domains">{OTHER_TEAM_DOMAINS.map((domain) => <option key={domain} value={domain} />)}</datalist></label>
           <label>Task details<textarea required maxLength={3000} rows={5} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Add the work instructions" /></label>
           <label>Due date<input type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} /></label>
           <button type="submit" className="primary-button" disabled={saving || !members.length}>{saving ? "Assigning..." : "Assign task"}</button>
@@ -106,7 +107,7 @@ export default function OtherTeamTasks() {
           {([ ["all", "All"], ["pending", "Pending"], ["completed", "Completed"] ] as const).map(([value, label]) => <button key={value} type="button" className={filter === value ? "active" : ""} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}{value === "pending" ? ` (${pendingCount})` : ""}</button>)}
         </div>
         {loading ? <div className="workspace-empty">Loading tasks...</div> : visibleTasks.length ? <div className="other-task-list">{visibleTasks.map((task) => <article className="other-task-item" key={task.id}>
-          <div className="other-task-item-head"><div><h4>{task.title}</h4>{task.assignedTo && <span>{isManager ? `Assigned to ${task.assignedTo.fullName} · ${task.assignedTo.email}` : `Assigned by ${task.assignedBy?.fullName || "Manager"}`}</span>}</div><span className={`other-task-status ${task.status}`}>{task.status === "completed" ? "Completed" : "Pending"}</span></div>
+          <div className="other-task-item-head"><div><h4>{task.title}</h4>{task.domain && <span className="other-task-domain">{task.domain}</span>}{task.assignedTo && <span>{isManager ? `Assigned to ${task.assignedTo.fullName} · ${task.assignedTo.email}` : `Assigned by ${task.assignedBy?.fullName || "Manager"}`}</span>}</div><span className={`other-task-status ${task.status}`}>{task.status === "completed" ? "Completed" : "Pending"}</span></div>
           {task.description && <p className="other-task-description">{task.description}</p>}
           <div className="other-task-meta"><span><Clock3 size={14} /> Due {task.dueDate ? formatDate(task.dueDate) : "No due date"}</span><time>Assigned {formatDateTime(task.createdAt)}</time>{task.completedAt && <time>Completed {formatDateTime(task.completedAt)}</time>}</div>
           {!isManager && task.status === "pending" && <button type="button" className="secondary-button other-task-complete" onClick={() => void markComplete(task)}><Check size={16} /> Mark complete</button>}

@@ -1,0 +1,17 @@
+export const OTHER_TEAM_DOMAINS = [
+  "Full Stack Development",
+  "Frontend Development",
+  "Backend Development",
+  "Mobile App Development",
+  "Data Science",
+  "Data Analytics",
+  "AI & Machine Learning",
+  "UI/UX Design",
+  "Graphic Design",
+  "Video Editing",
+  "Motion Graphics & Animation",
+  "Content Writing",
+  "QA & Software Testing",
+  "DevOps & Cloud",
+  "Cybersecurity",
+];

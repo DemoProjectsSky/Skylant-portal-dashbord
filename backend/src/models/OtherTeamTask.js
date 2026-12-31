@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const otherTeamTaskSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
   description: { type: String, trim: true, maxlength: 3000, default: "" },
+  domain: { type: String, trim: true, maxlength: 100, default: "" },
   assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   dueDate: Date,
