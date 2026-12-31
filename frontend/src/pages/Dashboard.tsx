@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { getDailyReports } from "../lib/dailyReportsApi";
 import { getGroups, type GroupRecord } from "../lib/groupsApi";
 import { getManagerActivity, getManagerOverview, type ManagerActivity, type ManagerOverview, type ManagerTeamMember } from "../lib/managerApi";
+import { useProfile } from "../context/ProfileContext";
 
 type LeadRow = {
   id: string;
@@ -20,6 +21,7 @@ type LeadRow = {
 };
 
 const formatCount = (value: number) => value.toLocaleString();
+const greetingForHour = (hour: number) => hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : hour < 21 ? "Good evening" : "Good night";
 
 function StatusBadge({ status }: { status: string }) {
   return <span className={`status-badge status-${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
@@ -27,6 +29,8 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const profile = useProfile();
+  const [clock, setClock] = useState(() => new Date());
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [team, setTeam] = useState<ManagerTeamMember[]>([]);
   const [groups, setGroups] = useState<GroupRecord[]>([]);
@@ -37,6 +41,11 @@ export default function Dashboard() {
   const [trendDays, setTrendDays] = useState(14);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const loadDashboard = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -136,7 +145,7 @@ export default function Dashboard() {
       </tbody></table></div>
     </section>
 
-    <div className="page-heading-row"><div><span className="page-kicker">MANAGER CONTROL CENTER</span><h2>Good morning, Manager <span className="wave">✦</span></h2><p>See sales work, lead movement and team performance in one place.</p></div><button type="button" className="primary-button" onClick={() => navigate("/leads/all?create=1")}><Plus size={17} /> Add new lead</button></div>
+    <div className="page-heading-row"><div><span className="page-kicker">MANAGER CONTROL CENTER</span><h2>{greetingForHour(clock.getHours())}, {profile.full_name?.trim() || "Manager"} <span className="wave">✦</span></h2><p>See sales work, lead movement and team performance in one place.</p></div><button type="button" className="primary-button" onClick={() => navigate("/leads/all?create=1")}><Plus size={17} /> Add new lead</button></div>
     {error && <div className="daily-report-error">{error}<button onClick={() => void loadDashboard()}>Retry</button></div>}
 
     <section className="stats-grid">{stats.map(({ label, value, change, icon: Icon, tone, tab }) => <article className="stat-card dashboard-stat-link" key={label} role="button" tabIndex={0} onClick={() => navigate(`/leads/${tab}`)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(`/leads/${tab}`); } }}><div className={`stat-icon ${tone}`}><Icon size={19} /></div><div className="stat-meta"><span>{label}</span><strong>{formatCount(value)}</strong><small className={change.startsWith("-") ? "negative" : "positive"}>{change} <em>vs previous 30 days</em></small></div></article>)}</section>

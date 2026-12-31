@@ -3,6 +3,7 @@ import { Copy, Plus, Search } from "lucide-react";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import Avatar from "../components/Avatar";
 import { uploadShareImage } from "../lib/referralApi";
+import { OTHER_TEAM_DOMAINS } from "../lib/teamDomains";
 import { useLiveRefresh } from "../hooks/useLiveRefresh";
 import { useToast } from "../components/ui/useToast";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -12,8 +13,8 @@ import "./adminAccounts.css";
 
 const ROLE_LABEL: Record<string, string> = { admin: "Administrator", manager: "Manager", sales_executive: "Sales Executive", other: "Other Team" };
 const ACTION_LABEL: Record<string, string> = { account_created: "Account created", account_updated: "Account edited", account_deactivated: "Account deactivated", account_activated: "Account activated", password_reset: "Password reset" };
-type FormState = { fullName: string; email: string; phone: string; role: ManagedRole; password: string; photoUrl: string };
-const EMPTY: FormState = { fullName: "", email: "", phone: "", role: "sales_executive", password: "", photoUrl: "" };
+type FormState = { fullName: string; email: string; phone: string; role: ManagedRole; domain: string; password: string; photoUrl: string };
+const EMPTY: FormState = { fullName: "", email: "", phone: "", role: "sales_executive", domain: "", password: "", photoUrl: "" };
 
 /** Admin-only account management (routed at /admin/accounts). The API enforces admin-only access; this page only presents it. */
 export default function AdminAccounts() {
@@ -50,17 +51,17 @@ export default function AdminAccounts() {
   useLiveRefresh(() => void load(true));
 
   const openCreate = () => { setEditing(null); setForm(EMPTY); setFormError(""); setFormOpen(true); };
-  const openEdit = (user: AccountRow) => { setEditing(user); setForm({ fullName: user.fullName, email: user.email, phone: user.phone, role: user.role as ManagedRole, password: "", photoUrl: user.photoUrl ?? "" }); setFormError(""); setFormOpen(true); };
+  const openEdit = (user: AccountRow) => { setEditing(user); setForm({ fullName: user.fullName, email: user.email, phone: user.phone, role: user.role as ManagedRole, domain: user.domain ?? "", password: "", photoUrl: user.photoUrl ?? "" }); setFormError(""); setFormOpen(true); };
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true); setFormError("");
     try {
       if (editing) {
-        await updateAccount(editing.id, { fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, photoUrl: form.photoUrl });
+        await updateAccount(editing.id, { fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, domain: form.domain, photoUrl: form.photoUrl });
         toast.success("Account updated");
       } else {
-        const result = await createAccount({ fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, photoUrl: form.photoUrl, ...(form.password ? { password: form.password } : {}) });
+        const result = await createAccount({ fullName: form.fullName, email: form.email, phone: form.phone, role: form.role, domain: form.domain, photoUrl: form.photoUrl, ...(form.password ? { password: form.password } : {}) });
         toast.success("Account created");
         if (result.temporaryPassword) setCredential({ name: result.user.fullName, email: result.user.email, password: result.temporaryPassword });
       }
@@ -121,12 +122,13 @@ export default function AdminAccounts() {
       {error ? <div className="daily-report-error">{error}</div> : null}
       <div className="table-scroll" style={{ margin: 0 }}>
         <table>
-          <thead><tr><th>Employee</th><th>Role</th><th>Mobile</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Employee</th><th>Role</th><th>Domain</th><th>Mobile</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody>
-            {loading ? <tr><td colSpan={6}><div className="empty-state"><strong>Loading...</strong></div></td></tr>
+            {loading ? <tr><td colSpan={7}><div className="empty-state"><strong>Loading...</strong></div></td></tr>
               : data.users.length ? data.users.map((user) => <tr key={user.id}>
                 <td><div className="person-cell"><Avatar photoUrl={user.photoUrl} initials={user.fullName.slice(0, 1).toUpperCase()} /><div><strong>{user.fullName}</strong><span>{user.email}</span></div></div></td>
                 <td><span className="acct-badge role">{ROLE_LABEL[user.role] ?? user.role}</span></td>
+                <td>{user.role === "other" ? user.domain || "Not set" : "-"}</td>
                 <td>{user.phone || "-"}</td>
                 <td><span className={`acct-badge ${user.isActive ? "on" : "off"}`}>{user.isActive ? "Active" : "Inactive"}</span>{user.mustChangePassword && <span className="acct-badge pending" title="Has not set their own password yet">Password change pending</span>}</td>
                 <td>{new Date(user.createdAt).toLocaleDateString()}</td>
@@ -135,7 +137,7 @@ export default function AdminAccounts() {
                   <button onClick={() => setConfirm({ kind: "reset", user })}>Reset password</button>
                   {user.isActive ? <button className="danger" onClick={() => setConfirm({ kind: "deactivate", user })}>Deactivate</button> : <button onClick={() => setConfirm({ kind: "activate", user })}>Activate</button>}
                 </div>}</td>
-              </tr>) : <tr><td colSpan={6}><div className="empty-state"><strong>No accounts match</strong></div></td></tr>}
+              </tr>) : <tr><td colSpan={7}><div className="empty-state"><strong>No accounts match</strong></div></td></tr>}
           </tbody>
         </table>
       </div>
@@ -155,6 +157,7 @@ export default function AdminAccounts() {
         </div>
         <label>Full name<input required value={form.fullName} onChange={set("fullName")} maxLength={100} /></label>
         <label>Role<select value={form.role} onChange={set("role")}><option value="manager">Manager</option><option value="sales_executive">Sales Executive</option><option value="other">Other Team</option></select></label>
+        {form.role === "other" && <label>Domain<input required list="other-team-domains" value={form.domain} onChange={set("domain")} placeholder="Choose or enter a domain" maxLength={100} /><datalist id="other-team-domains">{OTHER_TEAM_DOMAINS.map((domain) => <option key={domain} value={domain} />)}</datalist></label>}
         <label>Email<input required type="email" autoComplete="off" value={form.email} onChange={set("email")} /></label>
         <label>Mobile number<input required inputMode="tel" value={form.phone} onChange={set("phone")} placeholder="10-digit mobile" /></label>
         {!editing && <label className="full-field">Temporary password (optional)<input type="text" autoComplete="off" minLength={8} value={form.password} onChange={set("password")} placeholder="Leave empty to generate a secure one" /></label>}

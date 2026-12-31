@@ -15,6 +15,7 @@ import Composer from "../components/chat/Composer";
 import "./chat.css";
 
 const ROLE_LABEL: Record<string, string> = { admin: "Admin", manager: "Manager", sales_executive: "Sales executive", other: "Team member" };
+const personLabel = (person: ChatPerson) => person.role === "other" ? person.domain?.trim() || ROLE_LABEL.other : ROLE_LABEL[person.role] ?? person.role;
 const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 const newClientId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -79,7 +80,7 @@ export default function Chat() {
     (conversations.data ?? []).forEach((item) => known.set(item.person._id, item.person)); // keeps old chats visible even if the person is no longer listed
     const term = search.trim().toLowerCase();
     return [...known.values()]
-      .filter((person) => !term || person.fullName.toLowerCase().includes(term) || (ROLE_LABEL[person.role] ?? "").toLowerCase().includes(term))
+      .filter((person) => !term || person.fullName.toLowerCase().includes(term) || personLabel(person).toLowerCase().includes(term))
       .map((person) => ({ person, conversation: conversationByPerson.get(person._id) as ChatConversation | undefined }))
       .sort((a, b) => (b.conversation ? new Date(b.conversation.lastMessage.createdAt).getTime() : 0) - (a.conversation ? new Date(a.conversation.lastMessage.createdAt).getTime() : 0) || a.person.fullName.localeCompare(b.person.fullName));
   }, [people.data, conversations.data, conversationByPerson, search]);
@@ -226,7 +227,7 @@ export default function Chat() {
         {!people.isLoading && !showEmptyPeople && !rows.length && <div className="chat-state"><strong>No matches</strong><span>Try a different name.</span></div>}
         {rows.map(({ person, conversation }) => {
           const last = conversation?.lastMessage;
-          const preview = last ? `${last.senderId === me ? "You: " : ""}${last.content || (last.attachment ? `📎 ${last.attachment.name}` : "")}` : ROLE_LABEL[person.role] ?? person.role;
+          const preview = person.role === "other" ? personLabel(person) : last ? `${last.senderId === me ? "You: " : ""}${last.content || (last.attachment ? `📎 ${last.attachment.name}` : "")}` : personLabel(person);
           return <button key={person._id} className={`chat2-person ${person._id === activeId ? "active" : ""}`} onClick={() => select(person._id)} aria-current={person._id === activeId}>
             <Avatar name={person.fullName} online={chat.isOnline(person._id)} />
             <span className="chat2-person-text"><strong>{person.fullName}</strong><small>{preview}</small></span>
@@ -243,7 +244,7 @@ export default function Chat() {
         <header className="chat2-header">
           <button className="icon-button chat-back" onClick={() => select(null)} aria-label="Back to conversations"><ArrowLeft size={20} /></button>
           <Avatar name={activePerson.fullName} online={chat.isOnline(activePerson._id)} />
-          <div><strong>{activePerson.fullName}</strong><small>{typingFrom ? <span className="typing-text">typing…</span> : chat.isOnline(activePerson._id) ? "Online" : ROLE_LABEL[activePerson.role] ?? activePerson.role}</small></div>
+          <div><strong>{activePerson.fullName}</strong><small>{typingFrom ? <span className="typing-text">typing…</span> : chat.isOnline(activePerson._id) && activePerson.role !== "other" ? "Online" : personLabel(activePerson)}</small></div>
         </header>
 
         <div className="chat2-messages" ref={scroller} onScroll={onScroll} aria-live="polite">

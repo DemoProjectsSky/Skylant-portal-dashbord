@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["admin", "manager", "sales_executive", "other"], default: "sales_executive", index: true },
+  domain: { type: String, trim: true, maxlength: 100, default: "" },
   phone: { type: String, trim: true, maxlength: 20 },
   isActive: { type: Boolean, default: true },
   photoUrl: { type: String, trim: true, maxlength: 500, default: "" },

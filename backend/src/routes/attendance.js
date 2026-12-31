@@ -11,11 +11,11 @@ router.get("/", async (req, res, next) => {
     const limit = Math.min(Number(req.query.limit) || 200, 500);
     const [sessions, employees] = await Promise.all([
       AttendanceSession.find()
-        .populate({ path: "user", match: { role: { $in: ["sales_executive", "other"] } }, select: "fullName email role" })
+        .populate({ path: "user", match: { role: { $in: ["sales_executive", "other"] } }, select: "fullName email role domain" })
         .sort({ loginAt: -1 })
         .limit(limit)
         .lean(),
-      User.find({ role: { $in: ["sales_executive", "other"] }, isActive: true }).select("fullName email role").lean(),
+      User.find({ role: { $in: ["sales_executive", "other"] }, isActive: true }).select("fullName email role domain").lean(),
     ]);
     const loggedInUserIds = new Set((await AttendanceSession.distinct("user", { user: { $in: employees.map((employee) => employee._id) } })).map(String));
     const employeesWithoutSessions = employees
@@ -25,6 +25,7 @@ router.get("/", async (req, res, next) => {
         employeeName: employee.fullName,
         email: employee.email,
         role: employee.role,
+        domain: employee.domain || "",
         loginAt: null,
         logoutAt: null,
       }));
@@ -33,6 +34,7 @@ router.get("/", async (req, res, next) => {
       employeeName: session.user.fullName,
       email: session.user.email,
       role: session.user.role,
+      domain: session.user.domain || "",
       loginAt: session.loginAt,
       logoutAt: session.logoutAt || null,
     }));

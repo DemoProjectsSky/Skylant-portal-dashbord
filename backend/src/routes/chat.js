@@ -17,7 +17,7 @@ const MAX_TEXT = 4000;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const PAGE_SIZE = 40;
 const preview = (value) => (value.length > 90 ? `${value.slice(0, 87)}...` : value);
-const personOf = (user) => ({ _id: user._id, id: user._id, fullName: user.fullName, email: user.email, role: user.role, online: presence.isOnline(user._id) });
+const personOf = (user) => ({ _id: user._id, id: user._id, fullName: user.fullName, email: user.email, role: user.role, domain: user.domain || "", online: presence.isOnline(user._id) });
 
 const serializeMessage = (message) => ({
   id: message._id,
@@ -35,7 +35,7 @@ const serializeMessage = (message) => ({
 
 /** Loads the other person and enforces the permission matrix. Throws 404 / 403. */
 async function loadPeer(req) {
-  const peer = await User.findOne({ _id: req.params.userId, isActive: true, role: { $in: CHAT_ROLES } }).select("fullName email role").lean();
+  const peer = await User.findOne({ _id: req.params.userId, isActive: true, role: { $in: CHAT_ROLES } }).select("fullName email role domain").lean();
   if (!peer) throw httpError(404, "Chat participant not found", "CHAT_PARTICIPANT_NOT_FOUND");
   if (String(peer._id) === String(req.user._id)) throw httpError(400, "You cannot chat with yourself", "SELF_CHAT");
   if (!canChat(req.user.role, peer.role)) throw httpError(403, "Your role is not allowed to chat with this person", "CHAT_NOT_ALLOWED");
@@ -47,7 +47,7 @@ const emitTo = (req, userId, event, payload) => req.app.get("io")?.to(`user:${us
 // ---- who can I talk to ----
 router.get("/people", async (req, res, next) => {
   try {
-    const people = await User.find({ _id: { $ne: req.user._id }, role: { $in: peerRolesFor(req.user.role) }, isActive: true }).select("fullName email role").sort("fullName").limit(500).lean();
+    const people = await User.find({ _id: { $ne: req.user._id }, role: { $in: peerRolesFor(req.user.role) }, isActive: true }).select("fullName email role domain").sort("fullName").limit(500).lean();
     res.json({ success: true, data: people.map(personOf) });
   } catch (error) { next(error); }
 });
@@ -81,7 +81,7 @@ router.get("/conversations", async (req, res, next) => {
     const lastMessages = await Message.find({ _id: { $in: rows.map((row) => row.lastId) } }).lean();
     const lastMap = new Map(lastMessages.map((message) => [String(message._id), message]));
     const otherOf = (message) => (String(message.sender) === String(me) ? message.receiver : message.sender);
-    const users = await User.find({ _id: { $in: lastMessages.map(otherOf) } }).select("fullName email role isActive").lean();
+    const users = await User.find({ _id: { $in: lastMessages.map(otherOf) } }).select("fullName email role domain isActive").lean();
     const userMap = new Map(users.map((user) => [String(user._id), user]));
     const data = rows.flatMap((row) => {
       const last = lastMap.get(String(row.lastId));
