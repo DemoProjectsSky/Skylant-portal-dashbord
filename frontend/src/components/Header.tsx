@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PortalProfile } from "../lib/roleApi";
 import { getNotifications, markNotificationRead, notificationTarget, type AppNotification } from "../lib/notificationsApi";
+import { formatDateTime } from "../lib/dateFormat";
 import Avatar from "./Avatar";
 import { useChat } from "../context/chatStore";
 
@@ -49,7 +50,7 @@ export default function Header({ onMenu, profile }: { onMenu: () => void; profil
           <div className="notification-dropdown-head"><strong>Notifications</strong><button onClick={() => { setOpen(false); navigate("/notifications"); }}>View all</button></div>
           {notifications.length ? notifications.slice(0, 6).map((item) => <button key={item.id} className={`notification-item ${item.readAt ? "read" : "unread"}`} onClick={() => openNotification(item)}>
             <span className="notification-icon">{item.type === "chat_message" ? <MessageCircle size={15} /> : <Bell size={15} />}</span>
-            <span><strong>{item.title}</strong><small>{item.message}</small><em>{new Date(item.createdAt).toLocaleString()}</em></span>
+            <span><strong>{item.title}</strong><small>{item.message}</small><em>{formatDateTime(item.createdAt)}</em></span>
           </button>) : <div className="empty-state-panel"><strong>No notifications</strong></div>}
         </div>}
       </div>

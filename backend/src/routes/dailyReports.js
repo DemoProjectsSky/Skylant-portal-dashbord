@@ -18,6 +18,7 @@ function serialize(report, user, status = report?.status || "pending") {
     salesExecutiveId: user._id,
     salesExecutiveName: user.fullName,
     email: user.email,
+    team: user.role === "other" ? "other" : "sales",
     date: report?.date || today(),
     leadsAssigned: report?.leadsAssigned ?? 0,
     callsMade: report?.callsMade ?? 0,
@@ -67,8 +68,11 @@ function applyFilters(reports, query) {
 router.get("/", async (req, res, next) => {
   try {
     const isManager = ["admin", "manager"].includes(req.user.role);
+    const teamRoles = req.query.team === "other"
+      ? ["other"]
+      : req.query.team === "sales" ? ["sales_executive"] : ["sales_executive", "other"];
     const users = isManager
-      ? await User.find({ role: { $in: ["sales_executive", "other"] }, isActive: true }).select("fullName email isActive").sort("fullName")
+      ? await User.find({ role: { $in: teamRoles }, isActive: true }).select("fullName email role isActive").sort("fullName")
       : [req.user];
     const userIds = users.map((user) => user._id);
     const query = { salesExecutiveId: { $in: userIds } };
@@ -149,7 +153,7 @@ router.patch("/:id/review", authorize("admin", "manager"), async (req, res, next
     report.reviewedAt = new Date();
     await report.save();
     await Notification.create({ recipient: report.salesExecutiveId, sender: req.user._id, type: "daily_report_review", title: "Your daily update has a response", message: managerResponse, entityType: "daily_report", entityId: String(report._id), metadata: { navigationPath: "/daily-reports" } });
-    const user = await User.findById(report.salesExecutiveId).select("fullName email");
+    const user = await User.findById(report.salesExecutiveId).select("fullName email role");
     res.json({ success: true, message: "Response sent to the sales executive", data: serialize(report, user, report.status) });
   } catch (error) { next(error); }
 });

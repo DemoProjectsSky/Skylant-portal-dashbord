@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck, MessageCircle, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getNotifications, markAllNotificationsRead, markNotificationRead, notificationTarget, type AppNotification } from "../lib/notificationsApi";
+import { formatDateTime } from "../lib/dateFormat";
 import { SkeletonList } from "../components/ui/Skeleton";
 import { useToast } from "../components/ui/useToast";
 import "./notifications.css";
@@ -45,7 +46,7 @@ export default function Notifications() {
     <section className="panel notification-list-page">
       {query.isLoading ? <SkeletonList rows={6} /> : visible.length ? visible.map((item) => <button className={`notification-page-item ${item.readAt ? "read" : "unread"}`} key={item.id} onClick={() => open(item)}>
         <span className="notification-icon">{item.type === "chat_message" ? <MessageCircle size={17} /> : <Bell size={17} />}</span>
-        <span><strong>{item.title}</strong><small>{item.message}</small><em>{new Date(item.createdAt).toLocaleString()}</em></span>
+        <span><strong>{item.title}</strong><small>{item.message}</small><em>{formatDateTime(item.createdAt)}</em></span>
       </button>) : <div className="empty-state-panel"><Bell size={25} /><strong>{filter === "all" ? "You are all caught up" : "Nothing here"}</strong><span>New messages and workspace updates will appear here.</span></div>}
     </section>
   </div>;

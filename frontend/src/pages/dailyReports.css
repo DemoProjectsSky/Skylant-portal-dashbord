@@ -56,6 +56,28 @@
 .daily-report-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .daily-report-tabs button { border: 1px solid #dbe2ec; background: #fff; color: #334155; border-radius: 6px; padding: 8px 16px; font: inherit; cursor: pointer; }
 .daily-report-tabs button.active { background: #173b7a; border-color: #173b7a; color: #fff; }
-.daily-reports-page .report-preview { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daily-reports-page .table-panel th { color: #334155; font-size: 12px; font-weight: 750; }
+.daily-reports-page .table-panel td { color: #334155; font-size: 13px; font-weight: 650; }
+.daily-reports-page .table-panel td strong { color: #173b7a; font-size: 13px; font-weight: 700; }
+.daily-reports-page .table-panel .cell-sub { color: #475569; font-size: 13px; font-weight: 650; }
+.daily-reports-page .table-panel .status-badge { padding: 6px 9px; font-size: 12px; font-weight: 750; }
+.daily-reports-page .report-preview { display: block; max-width: 360px; overflow: hidden; color: #334155; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .report-private-note { margin: 0 0 12px; color: #64748b; font-size: 12px; }
 .report-remarks p { overflow-wrap: anywhere; }
+.daily-reports-page .page-kicker { font-size: 11px; }
+.daily-reports-page .page-heading-row p { color: #475569; font-size: 14px; font-weight: 600; }
+.daily-reports-page .heading-actions .secondary-button { font-size: 13px; font-weight: 700; }
+.daily-reports-page .daily-report-tabs button { font-size: 14px; font-weight: 650; }
+.daily-reports-page .daily-report-summary span { color: #475569; font-size: 14px; font-weight: 600; }
+.daily-reports-page .module-toolbar select, .daily-reports-page .module-toolbar input { color: #334155; font-size: 14px; font-weight: 600; }
+.daily-reports-page .module-toolbar input::placeholder { color: #64748b; font-weight: 500; }
+.daily-reports-page .module-toolbar .filter-button { font-size: 13px; font-weight: 700; }
+.daily-reports-page .daily-report-error { font-size: 13px; font-weight: 600; }
+.daily-reports-page .shared-imports-panel .panel-heading p, .daily-reports-page .shared-import-list span, .daily-reports-page .shared-import-empty { color: #475569; font-size: 13px; font-weight: 550; }
+.daily-reports-page .shared-import-list strong { font-size: 14px; font-weight: 700; }
+.daily-report-modal > label, .daily-report-form-grid label { color: #334155; font-size: 14px; font-weight: 650; }
+.daily-report-modal input, .daily-report-modal textarea { color: #334155; font-size: 14px; }
+.daily-report-detail-grid span, .report-remarks span { color: #475569; font-size: 13px; font-weight: 650; }
+.daily-report-detail-grid strong { font-size: 14px; font-weight: 700; }
+.report-remarks p { font-size: 14px; font-weight: 550; }
+.daily-reports-page .report-private-note { color: #475569; font-size: 13px; font-weight: 600; }

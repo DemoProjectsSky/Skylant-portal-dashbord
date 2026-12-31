@@ -28,6 +28,7 @@ const dailyReportRoutes = require("./routes/dailyReports");
 const chatRoutes = require("./routes/chat");
 const importExportRoutes = require("./routes/importExportFiles");
 const attendanceRoutes = require("./routes/attendance");
+const otherTeamTaskRoutes = require("./routes/otherTeamTasks");
 const meetingRoutes = require("./routes/meetings");
 const ogRoutes = require("./routes/og");
 
@@ -156,6 +157,7 @@ app.use("/api/daily-reports", dailyReportRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/files", importExportRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/other-team-tasks", otherTeamTaskRoutes);
 app.use("/api/meetings", meetingRoutes);
 app.use("/api", resourceRoutes);
 

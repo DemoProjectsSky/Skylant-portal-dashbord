@@ -5,6 +5,8 @@ import { apiDownloadFile, apiRequest } from "../lib/api";
 import { buildExport, exportOptions, toCsv, type ExportOption } from "../lib/exportReports";
 import { getManagerOverview } from "../lib/managerApi";
 import { getCurrentProfile, type PortalProfile } from "../lib/roleApi";
+import { formatDateTime } from "../lib/dateFormat";
+import "./groups.css";
 
 /** "12 Mar 2026, 4:30 pm" or a dash when the date is missing (never reads the clock during render). */
 const formatWhen = (value?: string | null) => (value ? new Date(value).toLocaleString() : "—");
@@ -319,7 +321,7 @@ function ModuleTable({ path }: { path: string }) {
   );
 }
 
-type AttendanceRow = { id: string; employeeName: string; email: string; loginAt: string; logoutAt: string | null };
+type AttendanceRow = { id: string; employeeName: string; email: string; role: "sales_executive" | "other"; loginAt: string | null; logoutAt: string | null };
 
 function Reports() {
   const [profile, setProfile] = useState<PortalProfile | null>(null);
@@ -363,7 +365,7 @@ function Reports() {
     <div className="page-heading-row"><div><span className="page-kicker">REPORTS</span><h2>Manager reports</h2><p>Shared import files and sales team attendance from the live database.</p></div><button type="button" className="secondary-button" onClick={() => void load()} disabled={loading}>Refresh</button></div>
     {error ? <div className="daily-report-error">{error}</div> : null}
     <section className="panel table-panel"><div className="panel-heading"><div><h3>Import files</h3><p>Files sent by management or received from sales.</p></div></div><div className="table-scroll"><table><thead><tr><th>File</th><th>Sent by</th><th>Sent to</th><th>Sent at</th><th>Download</th></tr></thead><tbody>{loading ? <tr><td colSpan={5}>Loading import report...</td></tr> : files.length ? files.map((file) => <tr key={file.id}><td><strong>{file.fileName}</strong></td><td>{file.uploadedByName || "Unknown user"}</td><td>{file.status === "sent" ? (file.recipientRole === "sales_executive" ? "Sales team" : "Management") : "Draft"}</td><td>{file.sentAt ? new Date(file.sentAt).toLocaleString() : "Not sent"}</td><td>{file.status === "sent" && <button type="button" className="icon-button" title="Download file" onClick={() => void apiDownloadFile(`/api/files/${encodeURIComponent(file.id)}/download`, file.fileName).catch((downloadError) => setError(downloadError instanceof Error ? downloadError.message : "Unable to download file."))}><Download size={16} /></button>}</td></tr>) : <tr><td colSpan={5}><div className="empty-state"><strong>No import files found</strong><span>Sent imports will appear here.</span></div></td></tr>}</tbody></table></div></section>
-    <section className="panel table-panel attendance-report-panel"><div className="panel-heading"><div><h3>Sales &amp; other team login &amp; logout</h3><p>Each row represents one login session. Times use your browser’s local timezone.</p></div></div><div className="table-scroll"><table><thead><tr><th>Employee</th><th>Email</th><th>Login time</th><th>Logout time</th><th>Session</th></tr></thead><tbody>{loading ? <tr><td colSpan={5}>Loading attendance...</td></tr> : attendance.length ? attendance.map((session) => <tr key={session.id}><td><strong>{session.employeeName}</strong></td><td>{session.email}</td><td>{new Date(session.loginAt).toLocaleString()}</td><td>{session.logoutAt ? new Date(session.logoutAt).toLocaleString() : "-"}</td><td><TableStatus value={session.logoutAt ? "Completed" : "Active"} /></td></tr>) : <tr><td colSpan={5}><div className="empty-state"><strong>No attendance sessions found</strong><span>Sales logins will appear after they sign in.</span></div></td></tr>}</tbody></table></div></section>
+    <section className="panel table-panel attendance-report-panel"><div className="panel-heading"><div><h3>Sales &amp; other team login &amp; logout</h3><p>Every session is listed; team members without a login are also shown.</p></div></div><div className="table-scroll"><table><thead><tr><th>Employee</th><th>Team</th><th>Email</th><th>Login time</th><th>Logout time</th><th>Session</th></tr></thead><tbody>{loading ? <tr><td colSpan={6}>Loading attendance...</td></tr> : attendance.length ? attendance.map((session) => <tr key={session.id}><td><strong>{session.employeeName}</strong></td><td>{session.role === "other" ? "Other team" : "Sales team"}</td><td>{session.email}</td><td>{formatDateTime(session.loginAt)}</td><td>{session.logoutAt ? formatDateTime(session.logoutAt) : "-"}</td><td><TableStatus value={!session.loginAt ? "Never logged in" : session.logoutAt ? "Completed" : "Active"} /></td></tr>) : <tr><td colSpan={6}><div className="empty-state"><strong>No team members found</strong><span>Active Sales and Other team accounts will appear here.</span></div></td></tr>}</tbody></table></div></section>
   </div>;
 }
 

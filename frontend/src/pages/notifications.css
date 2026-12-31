@@ -7,5 +7,6 @@
 .notification-page-item.read { opacity: .7; }
 .notification-page-item > span:last-child { flex: 1; }
 .notification-page-item strong, .notification-page-item small, .notification-page-item em { display: block; }
-.notification-page-item small { margin-top: 4px; color: #334155; }
-.notification-page-item em { margin-top: 5px; color: #94a3b8; font-size: 11px; font-style: normal; }
+.notification-page-item strong { color: #173b7a; font-size: 14px; line-height: 1.4; }
+.notification-page-item small { margin-top: 4px; color: #334155; font-size: 13px; line-height: 1.45; }
+.notification-page-item em { margin-top: 5px; color: #718096; font-size: 12px; font-style: normal; }
