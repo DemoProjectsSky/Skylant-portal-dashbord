@@ -9,7 +9,7 @@ router.get("/", async (req, res, next) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 200, 500);
     const sessions = await AttendanceSession.find()
-      .populate({ path: "user", match: { role: "sales_executive" }, select: "fullName email role" })
+      .populate({ path: "user", match: { role: { $in: ["sales_executive", "other"] } }, select: "fullName email role" })
       .sort({ loginAt: -1 })
       .limit(limit)
       .lean();

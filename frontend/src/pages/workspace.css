@@ -46,6 +46,15 @@
 .workspace-daily-count strong { color: var(--navy); font-size: 27px; }
 .workspace-daily-count span { color: var(--muted); font-size: 11px; }
 .workspace-daily > .secondary-button { width: 100%; }
+.workspace-attendance .panel-heading { margin-bottom: 4px; }
+.workspace-attendance-list { display: grid; }
+.workspace-attendance-row { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(90px, 1fr); gap: 8px; padding: 9px 0; border-top: 1px solid #eef2f7; }
+.workspace-attendance-row > span { min-width: 0; }
+.workspace-attendance-row > span:first-child { grid-column: 1 / -1; }
+.workspace-attendance-row strong, .workspace-attendance-row small, .workspace-attendance-row time { display: block; }
+.workspace-attendance-row strong { color: var(--navy); font-size: 11px; }
+.workspace-attendance-row small { margin-top: 2px; color: #64748b; font-size: 9px; }
+.workspace-attendance-row time { margin-top: 3px; color: #94a3b8; font-size: 9px; }
 .workspace-activity .panel-heading { margin-bottom: 8px; }
 .workspace-notification { position: relative; display: flex; width: 100%; gap: 9px; padding: 11px 0; border: 0; border-top: 1px solid #eef2f7; background: transparent; text-align: left; }
 .workspace-notification-icon { display: grid; width: 27px; height: 27px; flex: none; place-items: center; border-radius: 50%; background: #edf5f2; color: #25745c; }
