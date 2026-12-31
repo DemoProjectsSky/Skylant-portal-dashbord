@@ -21,6 +21,7 @@ const Chat = lazy(() => import("./pages/Chat"));
 const DailyReports = lazy(() => import("./pages/DailyReports"));
 const PublicReferralPage = lazy(() => import("./pages/PublicReferralPage"));
 const AdminAccounts = lazy(() => import("./pages/AdminAccounts"));
+const OtherTeamTasks = lazy(() => import("./pages/OtherTeamTasks"));
 
 const ALL: PortalRole[] = ["admin", "manager", "sales_executive", "other"];
 const STAFF: PortalRole[] = ["admin", "manager", "sales_executive"];
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/notifications" element={gate(ALL, <Notifications />)} />
           <Route path="/chat" element={gate(ALL, <Chat />)} />
           <Route path="/daily-reports" element={gate(ALL, <DailyReports />)} />
+          <Route path="/other-team-tasks" element={gate(["admin", "manager", "other"], <OtherTeamTasks />)} />
           <Route path="/groups-campus-ambassadors" element={gate(STAFF, <GroupsAmbassadors />)} />
           <Route path="/leads" element={<Navigate to="/leads/all" replace />} />
           <Route path="/leads/:section" element={gate(STAFF, <Leads />)} />

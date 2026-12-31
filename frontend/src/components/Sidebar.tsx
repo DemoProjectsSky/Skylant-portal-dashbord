@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Bell, ShieldCheck, BookOpen, Building2, CalendarCheck, FileBarChart, FileDown, FileUp, FolderKanban, LayoutDashboard, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, Users, X, BriefcaseBusiness } from "lucide-react";
+import { BarChart3, Bell, ShieldCheck, BookOpen, Building2, CalendarCheck, ClipboardList, FileBarChart, FileDown, FileUp, FolderKanban, LayoutDashboard, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, Users, X, BriefcaseBusiness } from "lucide-react";
 import type { PortalProfile } from "../lib/roleApi";
 import Avatar from "./Avatar";
 import { useChat } from "../context/chatStore";
@@ -27,6 +27,7 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
       { label: "Meeting", path: "/workspace#workspace-meetings", icon: CalendarCheck },
       { label: "Daily Update", path: "/daily-reports", icon: FileBarChart },
       { label: "My Task", path: "/workspace#workspace-tasks", icon: BriefcaseBusiness },
+      { label: "Assigned Tasks", path: "/other-team-tasks", icon: ClipboardList },
       { label: "Chat", path: "/chat", icon: MessageSquare },
       { label: "Notification", path: "/notifications", icon: Bell },
       { label: "Profile Setting", path: "/settings", icon: Settings },
@@ -35,7 +36,7 @@ export default function Sidebar({ collapsed, mobileOpen, onToggle, onCloseMobile
       { label: "MAIN", items: isOther ? [{ label: "My Dashboard", path: "/workspace", icon: LayoutDashboard }] : [{ label: isManager ? "Manager Dashboard" : "My Dashboard", path: isManager ? "/dashboard" : "/sales-dashboard", icon: LayoutDashboard }, { label: "Meeting", path: "/workspace", icon: BriefcaseBusiness }] },
       ...(!isOther ? [{ label: "LEAD MANAGEMENT", items: [{ label: isManager ? "All Leads" : "My Leads", path: "/leads", icon: Users }] }] : []),
       ...(isSales ? [{ label: "SALES OPERATIONS", items: [{ label: "Groups & Campus Ambassadors", path: "/groups-campus-ambassadors", icon: FolderKanban }] }] : []),
-      ...(isManager ? [{ label: "MANAGEMENT", items: [{ label: "Sales Team", path: "/sales-team", icon: BarChart3 }, { label: "Colleges", path: "/colleges", icon: Building2 }, { label: "Programs", path: "/programs", icon: BookOpen }] }] : []),
+      ...(isManager ? [{ label: "MANAGEMENT", items: [{ label: "Sales Team", path: "/sales-team", icon: BarChart3 }, { label: "Other Team Tasks", path: "/other-team-tasks", icon: ClipboardList }, { label: "Colleges", path: "/colleges", icon: Building2 }, { label: "Programs", path: "/programs", icon: BookOpen }] }] : []),
       ...(isSales ? [{ label: "RESOURCES", items: [{ label: "Colleges", path: "/colleges", icon: Building2 }] }] : []),
       { label: "ACTIVITY", items: [{ label: "Daily Reports", path: "/daily-reports", icon: CalendarCheck }, { label: "Follow-ups", path: "/follow-ups", icon: CalendarCheck }, { label: "Chat", path: "/chat", icon: MessageSquare }] },
       ...(!isOther ? [{ label: "REPORTS", items: [...(isManager ? [{ label: "Reports", path: "/reports", icon: FileBarChart }] : []), { label: "Excel Import", path: "/excel-import", icon: FileUp }, { label: "Excel Export", path: "/excel-export", icon: FileDown }] }] : []),
